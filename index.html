@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบประเมิน 6 Pillars of Healthspan สำหรับผู้ป่วยเบาหวาน</title>
+
+  <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่อ่านง่าย สบายตา -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js สำหรับสร้างกราฟเรดาร์ (Radar Chart) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f4f9f8;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* แอนิเมชันเปลี่ยนหน้าอย่างนุ่มนวล */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* การตั้งค่าสำหรับการพิมพ์ / บันทึกเป็น PDF */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 13px !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+
+      canvas {
+        max-height: 280px !important;
+        margin: 0 auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- แถบแจ้งเตือนแบบ Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl text-base font-medium transition-all duration-300 no-print">
+    <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">คัดลอกผลสรุปเรียบร้อยแล้ว</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ส่วนหัวของแอป (Header) -->
+  <!-- ========================================================= -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-teal-100 sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display font-bold text-slate-800 text-base sm:text-lg leading-tight truncate">
+            6 Pillars of Healthspan
+          </h1>
+          <p class="text-xs sm:text-sm text-teal-700 font-medium truncate">
+            แบบประเมินสุขภาพสำหรับผู้ป่วยเบาหวาน
+          </p>
+        </div>
+      </div>
+
+      <!-- ป้ายบอกขั้นตอนปัจจุบันขณะทำแบบประเมิน -->
+      <div id="header-step-badge" class="hidden shrink-0 text-xs sm:text-sm font-display font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-full">
+        ด้านที่ 1 / 6
+      </div>
+    </div>
+  </header>
+
+  <!-- พื้นที่เนื้อหาหลัก -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 print-container">
+
+    <!-- ========================================================= -->
+    <!-- ส่วนที่ 1: หน้าต้อนรับ (Welcome Screen) -->
+    <!-- ========================================================= -->
+    <section id="view-welcome" class="fade-in">
+      <div class="bg-white rounded-3xl shadow-sm border border-teal-100/80 overflow-hidden">
+        <!-- แบนเนอร์ด้านบน -->
+        <div class="bg-gradient-to-br from-teal-600 via-teal-600 to-emerald-600 px-6 sm:px-10 py-8 sm:py-10 text-white relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
+          <div class="absolute -left-10 -bottom-12 w-40 h-40 bg-emerald-300/20 rounded-full blur-2xl"></div>
+
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 text-teal-50 text-xs sm:text-sm font-display font-medium px-3.5 py-1.5 rounded-full mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>ประเมินง่าย ใช้เวลาเพียง 2–3 นาที</span>
+          </div>
+
+          <h2 class="font-display text-2xl sm:text-3xl font-bold leading-snug mb-3">
+            แบบประเมินสุขภาพ 6 Pillars of Healthspan สำหรับผู้ป่วยเบาหวาน
+          </h2>
+          <p class="text-teal-50 text-base sm:text-lg leading-relaxed max-w-2xl">
+            สำรวจพฤติกรรมสุขภาพทั้ง 6 ด้านในชีวิตประจำวัน เพื่อค้นหาจุดแข็งและด้านที่ควรดูแลเพิ่มเติม ช่วยให้คุณควบคุมระดับน้ำตาลและมีคุณภาพชีวิตที่ดีอย่างยั่งยืน
+          </p>
+        </div>
+
+        <!-- รายละเอียดและช่องกรอกชื่อ (ไม่บังคับ) -->
+        <div class="p-6 sm:p-10 space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="bg-teal-50/60 border border-teal-100 rounded-2xl p-4 flex sm:flex-col items-center sm:items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-teal-600/10 text-teal-700 flex items-center justify-center shrink-0 font-display font-bold text-lg">18</div>
+              <div>
+                <p class="font-display font-semibold text-slate-800 text-base">คำถาม 18 ข้อ</p>
+                <p class="text-sm text-slate-600">แบ่งเป็น 6 ด้าน ด้านละ 3 ข้อ</p>
+              </div>
+            </div>
+            <div class="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-4 flex sm:flex-col items-center sm:items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="font-display font-semibold text-slate-800 text-base">รวดเร็ว ไม่ซับซ้อน</p>
+                <p class="text-sm text-slate-600">ใช้เวลาทำประมาณ 2–3 นาที</p>
+              </div>
+            </div>
+            <div class="bg-cyan-50/60 border border-cyan-100 rounded-2xl p-4 flex sm:flex-col items-center sm:items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-cyan-600/10 text-cyan-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                </svg>
+              </div>
+              <div>
+                <p class="font-display font-semibold text-slate-800 text-base">สรุปผลด้วยกราฟ</p>
+                <p class="text-sm text-slate-600">พร้อมคำแนะนำเฉพาะบุคคล</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ช่องกรอกชื่อผู้ประเมิน (ไม่บังคับ) -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+            <label for="patient-name" class="block font-display font-medium text-slate-800 text-base mb-1.5">
+              ชื่อ-นามสกุล หรือชื่อเล่น <span class="text-slate-500 font-normal text-sm">(ไม่บังคับ)</span>
+            </label>
+            <input
+              type="text"
+              id="patient-name"
+              placeholder="เช่น คุณสมชาย ใจดี (เพื่อแสดงบนใบสรุปผล)"
+              class="w-full px-4 py-3.5 text-base sm:text-lg bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-shadow placeholder:text-slate-400"
+            />
+          </div>
+
+          <!-- ปุ่มเริ่มทำแบบประเมิน -->
+          <div class="pt-1">
+            <button
+              id="btn-start"
+              type="button"
+              class="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] text-white font-display font-semibold text-lg sm:text-xl rounded-2xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+            >
+              <span>เริ่มทำแบบประเมิน</span>
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ส่วนที่ 2: หน้าทำแบบประเมิน (Step-by-Step 6 ขั้นตอน) -->
+    <!-- ========================================================= -->
+    <section id="view-quiz" class="hidden fade-in space-y-5">
+      <!-- แถบความคืบหน้า -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-teal-100/80">
+        <div class="flex items-center justify-between mb-2.5">
+          <span id="step-indicator-text" class="font-display font-semibold text-teal-700 text-base">
+            ด้านที่ 1 จาก 6
+          </span>
+          <span id="step-percent-text" class="text-sm font-medium text-slate-500">
+            17%
+          </span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 16.66%"></div>
+        </div>
+
+        <!-- หัวข้อของด้านปัจจุบัน -->
+        <div class="mt-4 pt-4 border-t border-slate-100 flex items-start gap-3.5">
+          <div id="pillar-icon-box" class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100"></div>
+          <div>
+            <h2 id="pillar-title" class="font-display font-bold text-xl sm:text-2xl text-slate-800 leading-snug"></h2>
+            <p class="text-sm sm:text-base text-slate-500 mt-0.5">
+              กรุณาเลือกคำตอบที่ตรงกับพฤติกรรมของท่านในช่วง 2–4 สัปดาห์ที่ผ่านมา
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- กล่องแจ้งเตือนเมื่อยังตอบไม่ครบ -->
+      <div id="validation-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 flex items-center gap-3 fade-in">
+        <svg class="w-6 h-6 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <p class="text-base font-medium">กรุณาตอบคำถามให้ครบทั้ง 3 ข้อในหน้านี้ก่อนไปขั้นตอนถัดไปนะครับ</p>
+      </div>
+
+      <!-- รายการคำถาม 3 ข้อของด้านปัจจุบัน -->
+      <div id="questions-container" class="space-y-4"></div>
+
+      <!-- ปุ่มนำทาง ย้อนกลับ / ถัดไป -->
+      <div class="flex items-center justify-between gap-3 pt-2 pb-4">
+        <button
+          id="btn-prev"
+          type="button"
+          class="px-5 sm:px-7 py-3.5 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-300 font-display font-medium text-base sm:text-lg rounded-2xl transition-colors flex items-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>ย้อนกลับ</span>
+        </button>
+
+        <button
+          id="btn-next"
+          type="button"
+          class="flex-1 sm:flex-none sm:min-w-[200px] px-6 sm:px-8 py-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] text-white font-display font-semibold text-base sm:text-lg rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span id="btn-next-text">ถัดไป</span>
+          <svg id="btn-next-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ส่วนที่ 3: หน้าสรุปผลการประเมิน (Results Dashboard) -->
+    <!-- ========================================================= -->
+    <section id="view-results" class="hidden fade-in space-y-6">
+
+      <!-- แถบสถานะการบันทึกข้อมูลเข้า Google Sheets (แสดงเมื่อตั้งค่า URL แล้ว) -->
+      <div id="sheet-sync-status" class="hidden items-center justify-center gap-2 text-sm font-display font-medium px-4 py-2.5 rounded-2xl border no-print">
+        <span id="sheet-sync-icon"></span>
+        <span id="sheet-sync-text">กำลังบันทึกผลคะแนนเข้าสู่ระบบ...</span>
+      </div>
+
+      <!-- หัวข้อรายงานผลและคะแนนรวม -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-teal-100/80 print-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <p class="text-xs sm:text-sm font-display font-semibold text-teal-600">ผลการประเมินสุขภาพเบื้องต้น</p>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-0.5">6 Pillars of Healthspan (ผู้ป่วยเบาหวาน)</h2>
+          </div>
+          <div class="text-sm sm:text-right text-slate-600 space-y-0.5 bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl">
+            <p id="result-patient-name" class="font-display font-semibold text-slate-800 text-base"></p>
+            <p id="result-date"></p>
+          </div>
+        </div>
+
+        <!-- สรุปคะแนนรวม -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5 text-center md:text-left">
+            <p class="text-sm font-medium text-slate-500 mb-1">คะแนนรวมทั้งหมด</p>
+            <div class="flex items-baseline justify-center md:justify-start gap-1.5">
+              <span id="total-score-value" class="font-display text-5xl sm:text-6xl font-bold text-teal-600">0</span>
+              <span class="font-display text-xl text-slate-400 font-medium">/ 36 คะแนน</span>
+            </div>
+            <div class="mt-3">
+              <span id="overall-level-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base"></span>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5">
+                <span>0 (ควรดูแลใกล้ชิด)</span>
+                <span>18 (ปานกลาง)</span>
+                <span>28–36 (ดีมาก)</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="overall-progress-bar" class="h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="overall-advice-text" class="text-base text-slate-700 leading-relaxed bg-teal-50/70 p-4 rounded-2xl border border-teal-100"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- กราฟเรดาร์ (Radar Chart) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-teal-100/80 print-card">
+        <div class="mb-4 text-center sm:text-left">
+          <h3 class="font-display text-xl font-bold text-slate-800">แผนภาพสมดุลสุขภาพ 6 ด้าน (Radar Chart)</h3>
+          <p class="text-sm sm:text-base text-slate-500">แสดงคะแนนรายด้าน (เต็มด้านละ 6 คะแนน) ยิ่งพื้นที่กว้างและสมดุล ยิ่งสะท้อนสุขภาพที่ดีรอบด้าน</p>
+        </div>
+        <div class="relative w-full max-w-md mx-auto aspect-square max-h-[360px]">
+          <canvas id="healthspanRadarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- จุดที่แนะนำให้เริ่มดูแลก่อน (คะแนนรายด้าน < 3) -->
+      <div id="priority-focus-box" class="hidden bg-orange-50/90 border border-orange-200 rounded-3xl p-6 print-card">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-display text-lg sm:text-xl font-bold text-orange-900">จุดที่แนะนำให้เริ่มดูแลก่อน</h3>
+            <p class="text-sm sm:text-base text-orange-800/90 mt-1">
+              ด้านต่อไปนี้ได้คะแนนต่ำกว่า 3 คะแนน แนะนำให้เลือกเริ่มปรับทีละ 1–2 ด้านที่ทำได้ง่ายก่อน เพื่อสร้างกำลังใจและผลลัพธ์ที่ยั่งยืน:
+            </p>
+            <ul id="priority-focus-list" class="mt-3 space-y-1.5 text-base font-medium text-orange-950 list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- การแจ้งเตือนภาวะ Diabetes Distress (ข้อ 11 = 0) -->
+      <div id="diabetes-distress-box" class="hidden bg-indigo-50/90 border border-indigo-200 rounded-3xl p-6 print-card">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="font-display text-lg sm:text-xl font-bold text-indigo-950">ส่งกำลังใจให้คุณในการดูแลโรคเบาหวาน</h3>
+            <p class="text-base text-indigo-900/90 mt-1.5 leading-relaxed">
+              การดูแลโรคเบาหวานในทุกๆ วันอาจทำให้รู้สึกเหนื่อยล้า ท้อแท้ หรือกดดันได้ ซึ่งเป็นเรื่องปกติที่เกิดขึ้นได้กับผู้ป่วยหลายคน (ภาวะความเครียดจากการดูแลโรคเบาหวาน หรือ Diabetes Distress) <strong>คุณไม่จำเป็นต้องแบกรับความรู้สึกนี้ไว้คนเดียว</strong> แนะนำให้ลองพูดคุยและเล่าความรู้สึกนี้ให้แพทย์หรือพยาบาลผู้ดูแลฟังในการนัดครั้งถัดไป เพื่อช่วยกันปรับแผนการดูแลให้สบายใจและเหมาะกับชีวิตประจำวันของคุณมากขึ้นนะครับ
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- สรุปคะแนนรายด้านทั้ง 6 ด้าน -->
+      <div>
+        <h3 class="font-display text-xl font-bold text-slate-800 mb-4 px-1">สรุปคะแนนและคำแนะนำรายด้าน (เต็มด้านละ 6 คะแนน)</h3>
+        <div id="pillars-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 print-grid"></div>
+      </div>
+
+      <!-- กล่องข้อมูลติดต่อท้ายคำแนะนำ พร้อมปุ่มกดโทรออกบนมือถือ -->
+      <div class="bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-3xl p-6 sm:p-7 shadow-sm border border-teal-500/40 print-card">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-display font-semibold uppercase tracking-wider text-teal-100">ช่องทางติดต่อและปรึกษาเพิ่มเติม</p>
+              <p class="font-display font-semibold text-base sm:text-lg leading-snug mt-1">
+                สอบถามข้อมูลเพิ่มเติม แผนกอายุรกรรม โรงพยาบาลสมิติเวช ศรีราชา โทรศัพท์ 038-320300 ต่อ 4101-2
+              </p>
+            </div>
+          </div>
+          <a
+            href="tel:038320300"
+            class="w-full sm:w-auto px-5 py-3 bg-white hover:bg-teal-50 active:scale-[0.98] text-teal-700 font-display font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 no-print"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            <span>กดโทรออก</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- ปุ่มเครื่องมือท้ายหน้าผลลัพธ์ -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-teal-100/80 flex flex-col sm:flex-row gap-3 no-print">
+        <button
+          id="btn-print"
+          type="button"
+          class="flex-1 py-3.5 px-5 bg-teal-600 hover:bg-teal-700 text-white font-display font-semibold text-base rounded-2xl shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>พิมพ์ / บันทึกเป็น PDF</span>
+        </button>
+
+        <button
+          id="btn-copy"
+          type="button"
+          class="flex-1 py-3.5 px-5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-display font-semibold text-base rounded-2xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>คัดลอกผลสรุป</span>
+        </button>
+
+        <button
+          id="btn-restart"
+          type="button"
+          class="py-3.5 px-5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-display font-medium text-base rounded-2xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>ทำแบบประเมินใหม่</span>
+        </button>
+      </div>
+
+      <!-- หมายเหตุท้ายหน้าผลลัพธ์ -->
+      <p class="text-center text-sm text-slate-500 px-4 pb-6">
+        หมายเหตุ: แบบประเมินนี้เป็นการประเมินสุขภาพเบื้องต้นเพื่อช่วยวางแผนการดูแลตนเอง ไม่สามารถใช้ทดแทนการวินิจฉัยของแพทย์ได้
+      </p>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ตั้งค่าการเชื่อมต่อ Google Sheets (เชื่อมต่อกับ Google Apps Script แล้ว)
+    // =========================================================================
+    const GOOGLE_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyogO_bnTV-b_KgbnXFBMOeUmT_QqT9kX1GNZ5b3NZ-OLdzSZAMXxUE5fGFJH6auOFi/exec';
+
+    // =========================================================================
+    // ข้อมูลชุดคำถาม 6 Pillars of Healthspan สำหรับผู้ป่วยเบาหวาน (18 ข้อ)
+    // =========================================================================
+    const PILLARS = [
+      {
+        id: 1,
+        shortLabel: 'โภชนาการ',
+        title: 'ด้านที่ 1: โภชนาการเพื่อคุมระดับน้ำตาล (Nutrition)',
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18" /></svg>`,
+        questions: [
+          {
+            num: 1,
+            text: 'ท่านคุมปริมาณข้าว-แป้งในแต่ละมื้อให้พอดี ไม่เติมข้าวเพิ่ม และเลือกแป้งไม่ขัดสี (เช่น ข้าวกล้อง โฮลวีต) เป็นส่วนใหญ่'
+          },
+          {
+            num: 2,
+            text: 'ท่านรับประทานผักใบเขียวหรือผักหลากสีอย่างน้อยครึ่งจาน (ประมาณ 2 ทัพพี) ในมื้ออาหารหลัก'
+          },
+          {
+            num: 3,
+            text: 'ท่านหลีกเลี่ยงเครื่องดื่มรสหวาน น้ำอัดลม ชานม น้ำผลไม้ และขนมหวานระหว่างวันได้'
+          }
+        ],
+        advice: {
+          low: 'แนะนำเริ่มปรับทีละอย่าง เช่น ลดเครื่องดื่มหวานเปลี่ยนเป็นน้ำเปล่า และตักผักเพิ่มให้ได้ครึ่งจานตามหลักจานอาหารสุขภาพ 2:1:1',
+          mid: 'ทำได้ดีพอสมควรแล้ว ลองสังเกตปริมาณข้าว-แป้งและขนมระหว่างมื้อเพิ่มเติม จะช่วยให้ระดับน้ำตาลหลังอาหารนิ่งขึ้น',
+          high: 'ยอดเยี่ยมมาก! ท่านมีวินัยด้านโภชนาการที่ดีมาก ช่วยลดความผันผวนของน้ำตาลในเลือดได้อย่างมีประสิทธิภาพ'
+        }
+      },
+      {
+        id: 2,
+        shortLabel: 'การออกกำลังกาย',
+        title: 'ด้านที่ 2: การขยับร่างกายและออกกำลังกาย (Physical Activity)',
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+        questions: [
+          {
+            num: 4,
+            text: 'ท่านออกกำลังกายแบบต่อเนื่อง (เช่น เดินเร็ว ปั่นจักรยาน ว่ายน้ำ) อย่างน้อยครั้งละ 30 นาที รวม 3–5 วันต่อสัปดาห์'
+          },
+          {
+            num: 5,
+            text: 'ท่านฝึกความแข็งแรงของกล้ามเนื้อ (เช่น ยกเวทเบาๆ ดึงยางยืด หรือฝึกลุกนั่งจากเก้าอี้) อย่างน้อยสัปดาห์ละ 2 วัน'
+          },
+          {
+            num: 6,
+            text: 'ท่านลุกขึ้นเดินหรือยืดเหยียดร่างกายทุก 1 ชั่วโมง โดยไม่นั่งนิ่งๆ ติดต่อกันเป็นเวลานาน'
+          }
+        ],
+        advice: {
+          low: 'เริ่มจากการเดินหลังมื้ออาหาร 10–15 นาที และลุกขยับร่างกายทุกชั่วโมง จะช่วยให้กล้ามเนื้อดึงน้ำตาลไปใช้ได้ดีขึ้นทันที',
+          mid: 'มีการขยับร่างกายที่ดี ลองเพิ่มการฝึกกล้ามเนื้อเบาๆ สัปดาห์ละ 2 วัน เพื่อช่วยเพิ่มความไวต่ออินซูลิน',
+          high: 'ดีเยี่ยม! การออกกำลังกายสม่ำเสมอช่วยคุมน้ำตาล ลดไขมัน และเสริมความแข็งแรงของหัวใจและกล้ามเนื้อได้ดีมาก'
+        }
+      },
+      {
+        id: 3,
+        shortLabel: 'การนอนหลับ',
+        title: 'ด้านที่ 3: การนอนหลับที่มีคุณภาพ (Restorative Sleep)',
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>`,
+        questions: [
+          {
+            num: 7,
+            text: 'ท่านนอนหลับได้เพียงพอประมาณ 7–8 ชั่วโมงต่อคืน และเข้านอน-ตื่นนอนในเวลาใกล้เคียงเดิม'
+          },
+          {
+            num: 8,
+            text: 'ท่านตื่นนอนตอนเช้าด้วยความรู้สึกสดชื่น ไม่อ่อนเพลียหรือง่วงนอนมากผิดปกติระหว่างวัน'
+          },
+          {
+            num: 9,
+            text: 'ท่านนอนหลับได้สนิทตลอดคืน โดยไม่สะดุ้งตื่นบ่อยๆ (เช่น ไม่ลุกปัสสาวะเกิน 1–2 ครั้งต่อคืน ไม่มีอาการนอนกรนหรือหายใจสะดุด)'
+          }
+        ],
+        advice: {
+          low: 'การนอนไม่พอทำให้ฮอร์โมนเครียดสูงและน้ำตาลขึ้นได้ แนะนำเข้านอนให้เป็นเวลา งดจอมือถือก่อนนอน และปรึกษาแพทย์หากตื่นปัสสาวะบ่อยหรือนอนกรน',
+          mid: 'คุณภาพการนอนอยู่ในเกณฑ์พอใช้ ลองจัดห้องนอนให้มืดและเงียบ รวมถึงหลีกเลี่ยงคาเฟอีนช่วงบ่ายเพื่อให้หลับสนิทขึ้น',
+          high: 'ดีมาก! การนอนหลับที่มีคุณภาพช่วยให้ร่างกายฟื้นฟูและควบคุมระดับน้ำตาลตอนเช้าได้ดีขึ้น'
+        }
+      },
+      {
+        id: 4,
+        shortLabel: 'จัดการความเครียด',
+        title: 'ด้านที่ 4: การจัดการความเครียดและใจที่สมดุล (Stress Management)',
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+        questions: [
+          {
+            num: 10,
+            text: 'ท่านรับมือกับความเครียดในชีวิตประจำวันได้ดี โดยไม่รู้สึกกดดันหรือวิตกกังวลจนกระทบการใช้ชีวิต'
+          },
+          {
+            num: 11,
+            text: 'ท่านรู้สึกสบายใจกับการดูแลโรคเบาหวานของตนเอง ไม่รู้สึกท้อแท้ เบื่อหน่าย หรือเหนื่อยล้ากับการคุมอาหารและการใช้ยา'
+          },
+          {
+            num: 12,
+            text: 'ท่านมีวิธีผ่อนคลายจิตใจที่ทำได้จริงเมื่อเกิดความเครียด (เช่น ฝึกหายใจลึกๆ ทำสมาธิ ฟังเพลง หรือทำงานอดิเรก)'
+          }
+        ],
+        advice: {
+          low: 'ความเครียดส่งผลให้ระดับน้ำตาลในเลือดสูงขึ้นได้ แนะนำฝึกหายใจเข้า-ออกช้าๆ วันละ 5 นาที และพูดคุยกับคนใกล้ชิดหรือทีมแพทย์เมื่อรู้สึกเหนื่อยล้า',
+          mid: 'ท่านรับมือความเครียดได้ระดับหนึ่ง ลองจัดสรรเวลาพักผ่อนหรือทำกิจกรรมที่ชอบเป็นประจำทุกวันเพื่อให้ใจผ่อนคลายมากขึ้น',
+          high: 'ยอดเยี่ยม! จิตใจที่สมดุลและผ่อนคลายเป็นเกราะป้องกันสำคัญที่ช่วยให้ดูแลโรคเบาหวานได้อย่างมีความสุข'
+        }
+      },
+      {
+        id: 5,
+        shortLabel: 'เลี่ยงพฤติกรรมเสี่ยง',
+        title: 'ด้านที่ 5: การหลีกเลี่ยงสารเสพติดและพฤติกรรมเสี่ยง (Avoidance of Risky Substances)',
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>`,
+        questions: [
+          {
+            num: 13,
+            text: 'ท่านงดสูบบุหรี่ บุหรี่ไฟฟ้า และหลีกเลี่ยงการอยู่ในพื้นที่ที่มีควันบุหรี่ได้ตลอด'
+          },
+          {
+            num: 14,
+            text: 'ท่านงดดื่มเครื่องดื่มแอลกอฮอล์ หรือหลีกเลี่ยงการดื่มตอนท้องว่างเพื่อป้องกันภาวะน้ำตาลต่ำ'
+          },
+          {
+            num: 15,
+            text: 'ท่านใช้ยาเบาหวานตามแพทย์สั่งอย่างสม่ำเสมอ และไม่ซื้อยาชุด ยาต้ม หรือสมุนไพรที่ไม่ทราบแหล่งที่มารับประทานเอง'
+          }
+        ],
+        advice: {
+          low: 'ควรให้ความสำคัญเป็นพิเศษกับการใช้ยาตามแพทย์สั่งอย่างสม่ำเสมอ งดยาชุด/สมุนไพรที่ไม่ทราบแหล่งที่มา และปรึกษาแพทย์หากต้องการเลิกบุหรี่หรือแอลกอฮอล์',
+          mid: 'ทำได้ดีพอสมควร ระมัดระวังเรื่องความสม่ำเสมอในการใช้ยาและการหลีกเลี่ยงควันบุหรี่หรือแอลกอฮอล์เพิ่มเติม',
+          high: 'ดีมาก! ท่านป้องกันความเสี่ยงต่อหลอดเลือด ไต และภาวะแทรกซ้อนจากเบาหวานได้อย่างยอดเยี่ยม'
+        }
+      },
+      {
+        id: 6,
+        shortLabel: 'ความสัมพันธ์',
+        title: 'ด้านที่ 6: ความสัมพันธ์และการสนับสนุนทางสังคม (Social Connection)',
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>`,
+        questions: [
+          {
+            num: 16,
+            text: 'ท่านมีครอบครัว คนใกล้ชิด หรือเพื่อนที่เข้าใจและคอยให้กำลังใจในการดูแลโรคเบาหวาน'
+          },
+          {
+            num: 17,
+            text: 'ท่านได้พูดคุย พบปะ หรือทำกิจกรรมร่วมกับครอบครัว เพื่อนฝูง หรือชุมชนอย่างสม่ำเสมอ ไม่รู้สึกโดดเดี่ยว'
+          },
+          {
+            num: 18,
+            text: 'ท่านมีเป้าหมายหรือกิจกรรมที่ทำให้รู้สึกมีความสุขและมีคุณค่าในชีวิตประจำวัน'
+          }
+        ],
+        advice: {
+          low: 'ลองเปิดใจพูดคุยกับคนในครอบครัว เพื่อน หรือเข้าร่วมชมรม/กลุ่มกิจกรรมสุขภาพ เพื่อให้มีเพื่อนร่วมทางและกำลังใจในการดูแลตนเอง',
+          mid: 'มีความสัมพันธ์ที่ดีในระดับหนึ่ง ลองหากิจกรรมที่ทำร่วมกับคนใกล้ชิดหรือชุมชนเพิ่มขึ้นเพื่อเติมพลังใจ',
+          high: 'ยอดเยี่ยมมาก! กำลังใจจากคนรอบข้างและการมีเป้าหมายชีวิตที่ดีเป็นพลังสำคัญในการดูแลสุขภาพระยะยาว'
+        }
+      }
+    ];
+
+    // ตัวเลือกคำตอบ 3 ระดับ
+    const OPTIONS = [
+      {
+        value: 2,
+        label: 'ทำได้เป็นประจำ / ใช่เกือบตลอด',
+        sublabel: '5–7 วันต่อสัปดาห์',
+        activeClasses: 'border-teal-600 bg-teal-50/90 text-teal-950 ring-2 ring-teal-500/25',
+        dotClasses: 'bg-teal-600 text-white border-teal-600',
+        badgeText: '2 คะแนน'
+      },
+      {
+        value: 1,
+        label: 'ทำได้บ้างเป็นบางครั้ง',
+        sublabel: '2–4 วันต่อสัปดาห์',
+        activeClasses: 'border-amber-500 bg-amber-50/90 text-amber-950 ring-2 ring-amber-400/30',
+        dotClasses: 'bg-amber-500 text-white border-amber-500',
+        badgeText: '1 คะแนน'
+      },
+      {
+        value: 0,
+        label: 'แทบไม่ได้ทำ / ยังทำไม่ได้',
+        sublabel: '0–1 วันต่อสัปดาห์',
+        activeClasses: 'border-rose-400 bg-rose-50/90 text-rose-950 ring-2 ring-rose-400/30',
+        dotClasses: 'bg-rose-500 text-white border-rose-500',
+        badgeText: '0 คะแนน'
+      }
+    ];
+
+    // =========================================================================
+    // สถานะของแอปพลิเคชัน (Application State)
+    // =========================================================================
+    let currentStep = 0; // 0 ถึง 5
+    let answers = new Array(18).fill(null);
+    let patientName = '';
+    let radarChartInstance = null;
+    let toastTimer = null;
+    let hasSubmittedCurrentResult = false;
+
+    // อ้างอิง DOM Elements
+    const viewWelcome = document.getElementById('view-welcome');
+    const viewQuiz = document.getElementById('view-quiz');
+    const viewResults = document.getElementById('view-results');
+    const headerStepBadge = document.getElementById('header-step-badge');
+
+    const patientNameInput = document.getElementById('patient-name');
+    const btnStart = document.getElementById('btn-start');
+
+    const stepIndicatorText = document.getElementById('step-indicator-text');
+    const stepPercentText = document.getElementById('step-percent-text');
+    const progressBarFill = document.getElementById('progress-bar-fill');
+    const pillarIconBox = document.getElementById('pillar-icon-box');
+    const pillarTitle = document.getElementById('pillar-title');
+    const validationBanner = document.getElementById('validation-banner');
+    const questionsContainer = document.getElementById('questions-container');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnNextText = document.getElementById('btn-next-text');
+    const btnNextIcon = document.getElementById('btn-next-icon');
+
+    const sheetSyncStatus = document.getElementById('sheet-sync-status');
+    const sheetSyncIcon = document.getElementById('sheet-sync-icon');
+    const sheetSyncText = document.getElementById('sheet-sync-text');
+
+    const btnPrint = document.getElementById('btn-print');
+    const btnCopy = document.getElementById('btn-copy');
+    const btnRestart = document.getElementById('btn-restart');
+
+    // =========================================================================
+    // ฟังก์ชันช่วยเหลือ (Helper Functions)
+    // =========================================================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function showView(viewName) {
+      viewWelcome.classList.add('hidden');
+      viewQuiz.classList.add('hidden');
+      viewResults.classList.add('hidden');
+
+      if (viewName === 'welcome') {
+        viewWelcome.classList.remove('hidden');
+        headerStepBadge.classList.add('hidden');
+      } else if (viewName === 'quiz') {
+        viewQuiz.classList.remove('hidden');
+        headerStepBadge.classList.remove('hidden');
+      } else if (viewName === 'results') {
+        viewResults.classList.remove('hidden');
+        headerStepBadge.classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // ฟังก์ชันส่งผลคะแนนไปยัง Google Sheets อัตโนมัติ
+    // =========================================================================
+    async function sendResultToGoogleSheet(payload) {
+      if (
+        !GOOGLE_SHEET_WEB_APP_URL ||
+        GOOGLE_SHEET_WEB_APP_URL.includes('ใส่_URL') ||
+        !GOOGLE_SHEET_WEB_APP_URL.startsWith('http')
+      ) {
+        if (sheetSyncStatus) sheetSyncStatus.classList.add('hidden');
+        return;
+      }
+
+      if (hasSubmittedCurrentResult) return;
+      hasSubmittedCurrentResult = true;
+
+      if (sheetSyncStatus && sheetSyncText && sheetSyncIcon) {
+        sheetSyncStatus.className = 'flex items-center justify-center gap-2 text-sm font-display font-medium px-4 py-2.5 rounded-2xl border bg-teal-50 border-teal-200 text-teal-800 no-print';
+        sheetSyncIcon.innerHTML = `<svg class="w-4 h-4 animate-spin text-teal-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`;
+        sheetSyncText.textContent = 'กำลังบันทึกผลคะแนนเข้าสู่ระบบอัตโนมัติ...';
+      }
+
+      try {
+        await fetch(GOOGLE_SHEET_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (sheetSyncStatus && sheetSyncText && sheetSyncIcon) {
+          sheetSyncStatus.className = 'flex items-center justify-center gap-2 text-sm font-display font-medium px-4 py-2.5 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-800 no-print';
+          sheetSyncIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+          sheetSyncText.textContent = 'บันทึกผลประเมินเข้าสู่ฐานข้อมูลเรียบร้อยแล้ว';
+        }
+      } catch (error) {
+        console.error('Google Sheet sync error:', error);
+        if (sheetSyncStatus && sheetSyncText && sheetSyncIcon) {
+          sheetSyncStatus.className = 'flex items-center justify-center gap-2 text-sm font-display font-medium px-4 py-2.5 rounded-2xl border bg-amber-50 border-amber-200 text-amber-800 no-print';
+          sheetSyncIcon.innerHTML = `<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 3l9 16H3L12 3z" /></svg>`;
+          sheetSyncText.textContent = 'ไม่สามารถส่งข้อมูลอัตโนมัติได้ในขณะนี้ (สามารถกดคัดลอกผลสรุปหรือบันทึกเป็น PDF ได้ปกติ)';
+        }
+      }
+    }
+
+    // =========================================================================
+    // ฟังก์ชันแสดงคำถามทีละด้าน (Render Quiz Step)
+    // =========================================================================
+    function renderQuizStep() {
+      const pillar = PILLARS[currentStep];
+      const stepNum = currentStep + 1;
+      const percent = Math.round((stepNum / PILLARS.length) * 100);
+
+      headerStepBadge.textContent = `ด้านที่ ${stepNum} / ${PILLARS.length}`;
+      stepIndicatorText.textContent = `ด้านที่ ${stepNum} จาก ${PILLARS.length}`;
+      stepPercentText.textContent = `${percent}%`;
+      progressBarFill.style.width = `${percent}%`;
+
+      pillarIconBox.innerHTML = pillar.iconSvg;
+      pillarTitle.textContent = pillar.title;
+      validationBanner.classList.add('hidden');
+
+      if (currentStep === PILLARS.length - 1) {
+        btnNextText.textContent = 'ดูผลการประเมิน';
+        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />`;
+      } else {
+        btnNextText.textContent = 'ถัดไป';
+        btnNextIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />`;
+      }
+
+      questionsContainer.innerHTML = pillar.questions
+        .map((q) => {
+          const qIndex = q.num - 1;
+          const selectedVal = answers[qIndex];
+
+          const optionsHtml = OPTIONS.map((opt) => {
+            const isSelected = selectedVal === opt.value;
+            const btnStyle = isSelected
+              ? opt.activeClasses
+              : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/30 text-slate-700';
+            const dotStyle = isSelected
+              ? opt.dotClasses
+              : 'bg-white border-slate-300 text-transparent';
+
+            return `
+              <button
+                type="button"
+                data-qindex="${qIndex}"
+                data-value="${opt.value}"
+                class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 cursor-pointer ${btnStyle}"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${dotStyle}">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-display font-medium text-base leading-snug">${opt.label}</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${opt.sublabel}</p>
+                  </div>
+                </div>
+                <span class="text-xs font-display font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">
+                  ${opt.badgeText}
+                </span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div id="question-card-${qIndex}" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 transition-colors">
+              <div class="flex items-start gap-3 mb-4">
+                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                  ${q.num}
+                </span>
+                <p class="font-display font-medium text-base sm:text-lg text-slate-800 leading-relaxed">
+                  ${q.text}
+                </p>
+              </div>
+              <div class="space-y-2.5">
+                ${optionsHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      questionsContainer.querySelectorAll('.option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qIndex = parseInt(btn.dataset.qindex, 10);
+          const value = parseInt(btn.dataset.value, 10);
+          answers[qIndex] = value;
+          validationBanner.classList.add('hidden');
+          renderQuizStep();
+        });
+      });
+    }
+
+    // =========================================================================
+    // ฟังก์ชันตรวจสอบการตอบครบทั้ง 3 ข้อในหน้าปัจจุบัน
+    // =========================================================================
+    function validateCurrentStep() {
+      const pillar = PILLARS[currentStep];
+      let firstUnansweredIndex = null;
+
+      pillar.questions.forEach((q) => {
+        const idx = q.num - 1;
+        const card = document.getElementById(`question-card-${idx}`);
+        if (answers[idx] === null) {
+          if (firstUnansweredIndex === null) firstUnansweredIndex = idx;
+          if (card) {
+            card.classList.add('border-amber-400', 'ring-2', 'ring-amber-200');
+          }
+        } else if (card) {
+          card.classList.remove('border-amber-400', 'ring-2', 'ring-amber-200');
+        }
+      });
+
+      if (firstUnansweredIndex !== null) {
+        validationBanner.classList.remove('hidden');
+        const targetCard = document.getElementById(`question-card-${firstUnansweredIndex}`);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return false;
+      }
+
+      return true;
+    }
+
+    // =========================================================================
+    // ฟังก์ชันคำนวณคะแนน แสดงหน้าสรุปผล และส่งข้อมูลเข้า Google Sheets
+    // =========================================================================
+    function calculateAndRenderResults() {
+      const pillarScores = PILLARS.map((pillar) =>
+        pillar.questions.reduce((sum, q) => sum + (answers[q.num - 1] || 0), 0)
+      );
+      const totalScore = pillarScores.reduce((sum, s) => sum + s, 0);
+
+      const nameDisplay = document.getElementById('result-patient-name');
+      nameDisplay.textContent = patientName ? `ผู้ประเมิน: ${patientName}` : 'ผู้ประเมิน: ไม่ระบุชื่อ';
+
+      const now = new Date();
+      const thaiDate = now.toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      document.getElementById('result-date').textContent = `วันที่ประเมิน: ${thaiDate} น.`;
+
+      document.getElementById('total-score-value').textContent = totalScore;
+
+      const levelBadge = document.getElementById('overall-level-badge');
+      const progressBar = document.getElementById('overall-progress-bar');
+      const adviceText = document.getElementById('overall-advice-text');
+
+      const totalPercent = Math.round((totalScore / 36) * 100);
+      progressBar.style.width = `${totalPercent}%`;
+
+      let levelText = 'ควรได้รับการดูแลใกล้ชิด (Needs Support)';
+      if (totalScore >= 28) {
+        levelText = 'ดีมาก (Optimal)';
+        levelBadge.textContent = `ระดับ: ${levelText}`;
+        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base bg-emerald-100 text-emerald-800 border border-emerald-200';
+        progressBar.className = 'h-full rounded-full transition-all duration-700 bg-gradient-to-r from-teal-500 to-emerald-500';
+        adviceText.textContent = 'รักษาพฤติกรรมที่ดีต่อเนื่อง และตรวจติดตามตามนัดสม่ำเสมอ เพื่อคงระดับน้ำตาลและสุขภาพที่ดีในระยะยาว';
+      } else if (totalScore >= 18) {
+        levelText = 'ปานกลาง (Moderate)';
+        levelBadge.textContent = `ระดับ: ${levelText}`;
+        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base bg-amber-100 text-amber-800 border border-amber-200';
+        progressBar.className = 'h-full rounded-full transition-all duration-700 bg-gradient-to-r from-amber-400 to-amber-500';
+        adviceText.textContent = 'เลือกปรับพฤติกรรม 1–2 ด้านที่ได้คะแนนน้อยที่สุดก่อน เพื่อไม่ให้รู้สึกหนักเกินไป และค่อยๆ พัฒนาต่อเนื่อง';
+      } else {
+        levelBadge.textContent = `ระดับ: ${levelText}`;
+        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base bg-orange-100 text-orange-900 border border-orange-200';
+        progressBar.className = 'h-full rounded-full transition-all duration-700 bg-gradient-to-r from-orange-500 to-rose-500';
+        adviceText.textContent = 'ควรปรึกษาแพทย์ พยาบาล หรือนักกำหนดอาหาร เพื่อวางแผนปรับพฤติกรรมและตรวจประเมินภาวะแทรกซ้อนร่วมด้วย';
+      }
+
+      // จุดที่แนะนำให้เริ่มดูแลก่อน (คะแนนรายด้าน < 3)
+      const priorityBox = document.getElementById('priority-focus-box');
+      const priorityList = document.getElementById('priority-focus-list');
+      const lowPillars = PILLARS.filter((_, idx) => pillarScores[idx] < 3);
+
+      if (lowPillars.length > 0) {
+        priorityBox.classList.remove('hidden');
+        priorityList.innerHTML = lowPillars
+          .map((p) => {
+            const score = pillarScores[p.id - 1];
+            return `<li>${p.shortLabel} (${score}/6 คะแนน)</li>`;
+          })
+          .join('');
+      } else {
+        priorityBox.classList.add('hidden');
+      }
+
+      // ภาวะ Diabetes Distress (ข้อ 11 = 0)
+      const distressBox = document.getElementById('diabetes-distress-box');
+      const hasDiabetesDistress = answers[10] === 0;
+      if (hasDiabetesDistress) {
+        distressBox.classList.remove('hidden');
+      } else {
+        distressBox.classList.add('hidden');
+      }
+
+      // สร้างการ์ดสรุปคะแนนรายด้านทั้ง 6 ด้าน
+      const breakdownGrid = document.getElementById('pillars-breakdown-grid');
+      breakdownGrid.innerHTML = PILLARS.map((pillar, idx) => {
+        const score = pillarScores[idx];
+        const pct = Math.round((score / 6) * 100);
+
+        let statusText = '';
+        let statusClass = '';
+        let barColor = '';
+        let advice = '';
+
+        if (score <= 2) {
+          statusText = 'จุดที่ควรโฟกัสปรับปรุงเป็นอันดับแรก';
+          statusClass = 'bg-orange-100 text-orange-800';
+          barColor = 'bg-orange-500';
+          advice = pillar.advice.low;
+        } else if (score <= 4) {
+          statusText = 'ทำได้ดีพอสมควร พัฒนาต่อได้';
+          statusClass = 'bg-amber-100 text-amber-800';
+          barColor = 'bg-amber-500';
+          advice = pillar.advice.mid;
+        } else {
+          statusText = 'ทำได้ดีมาก';
+          statusClass = 'bg-emerald-100 text-emerald-800';
+          barColor = 'bg-teal-600';
+          advice = pillar.advice.high;
+        }
+
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-teal-100/80 flex flex-col justify-between print-card">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                    ${pillar.iconSvg}
+                  </div>
+                  <h4 class="font-display font-bold text-base sm:text-lg text-slate-800 leading-tight">
+                    ${pillar.shortLabel}
+                  </h4>
+                </div>
+                <span class="font-display font-bold text-lg text-teal-700 shrink-0">
+                  ${score}<span class="text-sm font-normal text-slate-400">/6</span>
+                </span>
+              </div>
+
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+                <div class="h-full rounded-full ${barColor}" style="width: ${pct}%"></div>
+              </div>
+
+              <span class="inline-block text-xs font-display font-semibold px-2.5 py-1 rounded-lg mb-2.5 ${statusClass}">
+                ${statusText}
+              </span>
+
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                ${advice}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      showView('results');
+      renderRadarChart(pillarScores);
+
+      // ส่งข้อมูลไปยัง Google Sheets อัตโนมัติ (หากตั้งค่า URL ไว้แล้ว)
+      const payload = {
+        patientName: patientName || 'ไม่ระบุชื่อ',
+        totalScore: totalScore,
+        level: levelText,
+        pillar1: pillarScores[0],
+        pillar2: pillarScores[1],
+        pillar3: pillarScores[2],
+        pillar4: pillarScores[3],
+        pillar5: pillarScores[4],
+        pillar6: pillarScores[5],
+        lowPillars: lowPillars.length > 0 ? lowPillars.map((p) => p.shortLabel).join(', ') : '-',
+        diabetesDistress: hasDiabetesDistress ? 'เสี่ยง (ข้อ 11 = 0)' : 'ปกติ',
+        answers: answers
+      };
+      sendResultToGoogleSheet(payload);
+    }
+
+    // =========================================================================
+    // ฟังก์ชันวาดกราฟเรดาร์ (Chart.js Radar Chart)
+    // =========================================================================
+    function renderRadarChart(pillarScores) {
+      try {
+        const canvas = document.getElementById('healthspanRadarChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+
+        if (radarChartInstance) {
+          radarChartInstance.destroy();
+        }
+
+        const labels = PILLARS.map((p) => p.shortLabel);
+
+        radarChartInstance = new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'คะแนนของคุณ (เต็ม 6)',
+                data: pillarScores,
+                fill: true,
+                backgroundColor: 'rgba(13, 148, 136, 0.22)',
+                borderColor: '#0d9488',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#059669',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+              r: {
+                min: 0,
+                max: 6,
+                ticks: {
+                  stepSize: 1,
+                  backdropColor: 'rgba(255, 255, 255, 0.85)',
+                  color: '#64748b',
+                  font: { family: 'Prompt', size: 11 }
+                },
+                grid: { color: '#e2e8f0' },
+                angleLines: { color: '#cbd5e1' },
+                pointLabels: {
+                  color: '#1e293b',
+                  font: { family: 'Prompt', size: 13, weight: '600' },
+                  padding: 8
+                }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0f766e',
+                titleFont: { family: 'Prompt', size: 13 },
+                bodyFont: { family: 'Sarabun', size: 14 },
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                  label: (context) => ` ได้คะแนน: ${context.raw} / 6 คะแนน`
+                }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Radar chart render error:', err);
+      }
+    }
+
+    // =========================================================================
+    // ฟังก์ชันคัดลอกผลสรุป (รองรับทั้งเบราว์เซอร์ทั่วไปและ iFrame)
+    // =========================================================================
+    function copySummaryToClipboard() {
+      const pillarScores = PILLARS.map((pillar) =>
+        pillar.questions.reduce((sum, q) => sum + (answers[q.num - 1] || 0), 0)
+      );
+      const totalScore = pillarScores.reduce((sum, s) => sum + s, 0);
+
+      let levelText = 'ควรได้รับการดูแลใกล้ชิด (Needs Support)';
+      if (totalScore >= 28) levelText = 'ดีมาก (Optimal)';
+      else if (totalScore >= 18) levelText = 'ปานกลาง (Moderate)';
+
+      const lines = [
+        '📋 ผลประเมินสุขภาพ 6 Pillars of Healthspan (ผู้ป่วยเบาหวาน)',
+        patientName ? `ผู้ประเมิน: ${patientName}` : null,
+        `คะแนนรวม: ${totalScore} / 36 คะแนน`,
+        `ระดับสุขภาพ: ${levelText}`,
+        '------------------------',
+        ...PILLARS.map((p, i) => `• ${p.shortLabel}: ${pillarScores[i]}/6 คะแนน`),
+        '------------------------'
+      ].filter(Boolean);
+
+      const lowPillars = PILLARS.filter((_, i) => pillarScores[i] < 3).map((p) => p.shortLabel);
+      if (lowPillars.length > 0) {
+        lines.push(`จุดที่แนะนำให้เริ่มดูแลก่อน: ${lowPillars.join(', ')}`);
+      }
+      if (answers[10] === 0) {
+        lines.push('หมายเหตุ: มีความรู้สึกเหนื่อยล้าจากการดูแลโรคเบาหวาน (ข้อ 11 = 0) แนะนำพูดคุยกับแพทย์/พยาบาลเพิ่มเติม');
+      }
+      lines.push('สอบถามข้อมูลเพิ่มเติม แผนกอายุรกรรม โรงพยาบาลสมิติเวช ศรีราชา โทรศัพท์ 038-320300 ต่อ 4101-2');
+
+      const summaryText = lines.join('\n');
+
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = summaryText;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกผลสรุปเรียบร้อยแล้ว สามารถวางส่งใน LINE ได้เลย');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาลองใหม่อีกครั้ง');
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    // =========================================================================
+    // Event Listeners
+    // =========================================================================
+    if (btnStart) {
+      btnStart.addEventListener('click', () => {
+        patientName = patientNameInput.value.trim();
+        currentStep = 0;
+        hasSubmittedCurrentResult = false;
+        renderQuizStep();
+        showView('quiz');
+      });
+    }
+
+    if (btnPrev) {
+      btnPrev.addEventListener('click', () => {
+        if (currentStep > 0) {
+          currentStep--;
+          renderQuizStep();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          showView('welcome');
+        }
+      });
+    }
+
+    if (btnNext) {
+      btnNext.addEventListener('click', () => {
+        if (!validateCurrentStep()) return;
+
+        if (currentStep < PILLARS.length - 1) {
+          currentStep++;
+          renderQuizStep();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          calculateAndRenderResults();
+        }
+      });
+    }
+
+    if (btnPrint) {
+      btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+    }
+
+    if (btnCopy) {
+      btnCopy.addEventListener('click', () => {
+        copySummaryToClipboard();
+      });
+    }
+
+    if (btnRestart) {
+      btnRestart.addEventListener('click', () => {
+        answers = new Array(18).fill(null);
+        currentStep = 0;
+        patientNameInput.value = '';
+        patientName = '';
+        hasSubmittedCurrentResult = false;
+        if (sheetSyncStatus) sheetSyncStatus.classList.add('hidden');
+        showView('welcome');
+      });
+    }
+  </script>
+</body>
+</html>
