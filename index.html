@@ -154,29 +154,20 @@
     <section id="view-welcome" class="fade-in space-y-5">
       <div class="bg-white rounded-3xl shadow-sm border border-teal-100/80 overflow-hidden">
 
-        <!-- โลโก้โรงพยาบาลสมิติเวช ศรีราชา (แสดงเฉพาะหน้าแรกเท่านั้น) -->
+        <!-- โลโก้โรงพยาบาลสมิติเวช ศรีราชาต้นฉบับ (แสดงเฉพาะหน้าแรกเท่านั้น โดยไม่เปลี่ยนแปลงรูปภาพและชื่อ) -->
         <div class="bg-white px-5 sm:px-10 py-4 sm:py-5 border-b border-teal-100/70 flex items-center justify-center sm:justify-between gap-4">
           <div class="flex items-center justify-center">
-            <!-- แสดงไฟล์รูปโลโก้จริงหากอัปโหลด logo-collab-sriracha.png ไว้คู่กับ index.html หากไม่มีจะแสดงโลโก้ SVG สำรองอัตโนมัติ -->
             <img
+              id="hospital-logo-img"
               src="logo-collab-sriracha.png"
               alt="โรงพยาบาลสมิติเวช ศรีราชา"
-              class="h-12 sm:h-14 md:h-16 w-auto object-contain"
-              onerror="this.classList.add('hidden'); document.getElementById('samitivej-svg-fallback').classList.remove('hidden');"
+              class="h-12 sm:h-14 md:h-16 w-auto max-w-full object-contain"
+              onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='logo-collab-sriracha_2.png';}else{this.classList.add('hidden');document.getElementById('logo-missing-notice').classList.remove('hidden');}"
             />
-            <svg id="samitivej-svg-fallback" class="hidden h-12 sm:h-14 md:h-16 w-auto" viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="โรงพยาบาลสมิติเวช ศรีราชา">
-              <g transform="translate(8, 8)">
-                <polygon points="32,0 62,0 62,32 94,32 94,62 62,62 62,94 32,94 32,62 0,62 0,32 32,32" fill="#A68A64" />
-                <polygon points="0,28 28,28 28,0" fill="#006B4F" />
-                <polygon points="66,0 66,28 94,28" fill="#006B4F" />
-                <polygon points="0,66 28,66 28,94" fill="#006B4F" />
-                <polygon points="66,66 94,66 66,94" fill="#006B4F" />
-              </g>
-              <text x="122" y="45" font-family="Prompt, Sarabun, sans-serif" font-size="36" font-weight="700" fill="#006B4F">สมิติเวช</text>
-              <text x="122" y="74" font-family="Prompt, Arial, sans-serif" font-size="25" font-weight="600" letter-spacing="2.2" fill="#006B4F">SAMITIVEJ</text>
-              <text x="122" y="98" font-family="Prompt, Sarabun, sans-serif" font-size="18" font-weight="600" fill="#A68A64">ศรีราชา</text>
-              <text x="188" y="98" font-family="Prompt, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="1.2" fill="#006B4F">SRIRACHA</text>
-            </svg>
+            <!-- ข้อความแจ้งเตือนเฉพาะกรณีที่ยังไม่ได้อัปโหลดไฟล์โลโก้ไว้ในโฟลเดอร์เดียวกับ index.html -->
+            <div id="logo-missing-notice" class="hidden text-xs sm:text-sm text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl px-3.5 py-2 font-display">
+              กรุณาอัปโหลดไฟล์ <span class="font-semibold text-teal-700">logo-collab-sriracha.png</span> ไว้ในโฟลเดอร์เดียวกับ index.html
+            </div>
           </div>
           <div class="hidden sm:block text-right">
             <p class="font-display font-semibold text-teal-800 text-sm md:text-base">แผนกอายุรกรรม</p>
