@@ -181,178 +181,198 @@
           <div class="absolute -left-10 -bottom-12 w-40 h-40 bg-emerald-300/20 rounded-full blur-2xl"></div>
 
           <h2 class="font-display text-xl sm:text-2xl md:text-3xl font-bold leading-snug mb-3 relative z-10">
-            แบบประเมินสุขภาพ 6 Pillars of Healthspan สำหรับผู้ป่วยเบาหวาน
+            แบบประเมินสุขภาพ 6 Pillars of Healthspan<br />
+            <span class="inline-block mt-0.5">สำหรับผู้ป่วยเบาหวาน</span>
           </h2>
           <p class="text-teal-50 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl relative z-10">
             สำรวจพฤติกรรมสุขภาพทั้ง 6 ด้านในชีวิตประจำวัน เพื่อค้นหาจุดแข็งและด้านที่ควรดูแลเพิ่มเติม ช่วยให้คุณควบคุมระดับน้ำตาลและมีคุณภาพชีวิตที่ดีอย่างยั่งยืน
           </p>
         </div>
 
-        <!-- ภาพประกอบแบบประเมินสไตล์ Flat Vector โทนสดใส สบายตา (แนวเดียวกับตัวอย่าง 6 ด้าน) -->
+        <!-- ภาพประกอบแผนภาพวงกลม 6 Pillars of Healthspan (สไตล์ Lifestyle Medicine Wheel) -->
         <div class="p-5 sm:p-8 md:p-10 space-y-6">
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div class="w-full rounded-3xl bg-gradient-to-b from-slate-50 via-teal-50/40 to-emerald-50/40 border border-teal-100/80 p-3 sm:p-6 flex flex-col items-center justify-center">
+            <svg viewBox="0 0 600 540" class="w-full max-w-[460px] sm:max-w-[500px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนภาพ 6 Pillars of Healthspan สำหรับผู้ป่วยเบาหวาน">
+              <defs>
+                <filter id="wheelShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.10" />
+                </filter>
+                <filter id="badgeShadow" x="-25%" y="-25%" width="150%" height="150%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.16" />
+                </filter>
+                <linearGradient id="centerHexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fb923c" />
+                  <stop offset="100%" stop-color="#ea580c" />
+                </linearGradient>
+              </defs>
 
-            <!-- 1. โภชนาการ (ชามสลัดผักสดใส) -->
-            <div class="bg-emerald-50/75 border border-emerald-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
-              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="โภชนาการเพื่อสุขภาพ">
-                <ellipse cx="90" cy="113" rx="48" ry="6" fill="#cbd5e1" opacity="0.55" />
-                <!-- ผักสลัดใบเขียว -->
-                <circle cx="52" cy="64" r="18" fill="#4ade80" />
-                <circle cx="72" cy="54" r="20" fill="#22c55e" />
-                <circle cx="96" cy="52" r="21" fill="#4ade80" />
-                <circle cx="118" cy="58" r="19" fill="#22c55e" />
-                <circle cx="132" cy="67" r="15" fill="#16a34a" />
-                <!-- แตงกวาฝาน -->
-                <circle cx="116" cy="68" r="11" fill="#15803d" />
-                <circle cx="116" cy="68" r="8.5" fill="#bbf7d0" />
-                <circle cx="76" cy="68" r="10" fill="#15803d" />
-                <circle cx="76" cy="68" r="7.5" fill="#bbf7d0" />
-                <!-- พริกหวานเหลือง / เต้าหู้ -->
-                <rect x="86" y="47" width="12" height="12" rx="2.5" transform="rotate(14 92 53)" fill="#fef08a" stroke="#eab308" stroke-width="1" />
-                <rect x="52" y="61" width="11" height="11" rx="2.5" transform="rotate(-12 57 66)" fill="#fef9c3" stroke="#eab308" stroke-width="1" />
-                <!-- มะเขือเทศหั่นเสี้ยว -->
-                <path d="M58 78 A16 16 0 0 1 86 67 Z" fill="#ef4444" />
-                <path d="M62 76 A12 12 0 0 1 82 68 Z" fill="#fca5a5" />
-                <path d="M92 78 A17 17 0 0 1 122 72 Z" fill="#dc2626" />
-                <path d="M96 76 A13 13 0 0 1 118 72 Z" fill="#fca5a5" />
-                <!-- มะกอกดำและพริกไทย -->
-                <ellipse cx="48" cy="76" rx="6" ry="4" fill="#1e293b" />
-                <ellipse cx="130" cy="76" rx="6.5" ry="4.5" fill="#1e293b" />
-                <circle cx="80" cy="36" r="1.6" fill="#475569" />
-                <circle cx="94" cy="32" r="1.8" fill="#475569" />
-                <circle cx="106" cy="37" r="1.4" fill="#475569" />
-                <!-- ชามสลัดสีฟ้าสดใส -->
-                <path d="M38 76 Q90 83 142 76 C140 100 118 113 90 113 C62 113 40 100 38 76 Z" fill="#0ea5e9" />
-                <path d="M44 80 Q90 86 136 80 C134 94 116 105 90 105 C64 105 46 94 44 80 Z" fill="#38bdf8" opacity="0.45" />
-              </svg>
-              <span class="font-display font-semibold text-xs sm:text-sm text-emerald-900 mt-1">โภชนาการ</span>
-            </div>
+              <!-- วงแหวนพื้นหลังอ่อนด้านนอก -->
+              <circle cx="300" cy="270" r="206" fill="#ffffff" fill-opacity="0.55" stroke="#e2e8f0" stroke-width="1.5" />
 
-            <!-- 2. การออกกำลังกาย (ฝึกความแข็งแรง/ขยับร่างกาย) -->
-            <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
-              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การออกกำลังกาย">
-                <!-- พื้นหลังโค้งสีน้ำเงินเข้ม -->
-                <path d="M22 108 C22 86 58 76 94 82 C130 88 158 84 158 108 C158 117 125 120 90 120 C52 120 22 117 22 108 Z" fill="#1e3a5f" opacity="0.9" />
-                <!-- ม้านั่งออกกำลังกาย -->
-                <rect x="44" y="75" width="92" height="9" rx="3" fill="#2563eb" />
-                <rect x="52" y="84" width="6" height="27" rx="2" fill="#cbd5e1" />
-                <rect x="122" y="84" width="6" height="27" rx="2" fill="#cbd5e1" />
-                <!-- ผู้หญิงออกกำลังกายยกดัมเบล -->
-                <!-- ผมหางม้า -->
-                <path d="M44 26 C35 22 29 31 32 42 C37 40 42 36 46 32 Z" fill="#7c4a2d" />
-                <circle cx="48" cy="36" r="10.5" fill="#f5c6aa" />
-                <path d="M40 31 C43 22 57 22 58 33 C53 29 46 29 40 31 Z" fill="#7c4a2d" />
-                <!-- ลำตัวเสื้อกีฬา -->
-                <path d="M55 44 L96 42 C102 42 105 49 102 55 L60 55 Z" fill="#9d6b89" />
-                <!-- กางเกงเลกกิ้งและขา -->
-                <path d="M96 42 C108 42 114 52 110 66 L101 105 L91 105 L96 66 L88 55 Z" fill="#334155" />
-                <path d="M103 58 L124 68 L131 61 L136 66 L124 76 L100 68 Z" fill="#334155" />
-                <!-- รองเท้าผ้าใบ -->
-                <path d="M84 105 L102 105 L102 111 L82 111 C80 111 81 105 84 105 Z" fill="#9d6b89" />
-                <path d="M129 61 L137 53 L142 58 L134 67 Z" fill="#9d6b89" />
-                <!-- แขนและดัมเบล -->
-                <path d="M58 51 L62 73 L69 73 L66 51 Z" fill="#f5c6aa" />
-                <rect x="57" y="69" width="16" height="4" rx="2" fill="#475569" />
-                <rect x="54" y="66" width="5" height="10" rx="2" fill="#6b3e5b" />
-                <rect x="71" y="66" width="5" height="10" rx="2" fill="#6b3e5b" />
-              </svg>
-              <span class="font-display font-semibold text-xs sm:text-sm text-amber-900 mt-1">การออกกำลังกาย</span>
-            </div>
+              <!-- ======================================================= -->
+              <!-- หมุดวงกลมสีสัน 6 ด้าน รอบวงล้อ (Outer Teardrop Badges) -->
+              <!-- ======================================================= -->
 
-            <!-- 3. การนอนหลับ (นอนหลับพักผ่อนสบาย) -->
-            <div class="bg-indigo-50/75 border border-indigo-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
-              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การนอนหลับที่มีคุณภาพ">
-                <!-- หมอนนุ่ม -->
-                <rect x="86" y="34" width="68" height="54" rx="14" transform="rotate(11 120 61)" fill="#e2e8f0" />
-                <path d="M98 79 Q124 85 148 76" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" />
-                <!-- ผมยาวสีน้ำตาล -->
-                <path d="M74 36 C96 20 126 30 128 52 C129 68 112 79 96 80 C84 81 74 70 74 36 Z" fill="#4a2c20" />
-                <!-- ใบหน้าหลับตาพริ้มและแก้มชมพู -->
-                <circle cx="105" cy="54" r="18" fill="#f7b793" />
-                <path d="M91 40 C102 31 118 35 123 49 C117 44 104 42 91 40 Z" fill="#4a2c20" />
-                <circle cx="95" cy="59" r="3.8" fill="#fb7185" opacity="0.5" />
-                <circle cx="114" cy="61" r="3.8" fill="#fb7185" opacity="0.5" />
-                <!-- ดวงตาหลับและรอยยิ้ม -->
-                <path d="M98 51 Q101 55 104 52" fill="none" stroke="#3b2314" stroke-width="1.8" stroke-linecap="round" />
-                <path d="M111 54 Q114 58 117 55" fill="none" stroke="#3b2314" stroke-width="1.8" stroke-linecap="round" />
-                <path d="M103 61 Q106 64 109 62" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
-                <!-- เสื้อนอนสีชมพูและแขน -->
-                <path d="M44 55 C56 43 76 44 82 58 L91 92 L120 89 L121 103 L76 107 C64 108 52 96 44 55 Z" fill="#fb7185" />
-                <path d="M120 91 L138 77 C142 74 146 78 143 82 L124 101 Z" fill="#f7b793" />
-                <!-- ผ้าห่มสีขาว -->
-                <path d="M16 58 C34 50 56 54 62 72 L70 118 L16 118 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
-                <!-- สัญลักษณ์ Zzz -->
-                <text x="136" y="34" font-family="Prompt, sans-serif" font-size="13" font-weight="700" fill="#6366f1" opacity="0.8">Z</text>
-                <text x="148" y="25" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#818cf8" opacity="0.75">z</text>
-              </svg>
-              <span class="font-display font-semibold text-xs sm:text-sm text-indigo-900 mt-1">การนอนหลับ</span>
-            </div>
+              <!-- 1. ด้านซ้ายบน: โภชนาการ (สีฟ้า Sky Blue) -->
+              <g filter="url(#badgeShadow)">
+                <path d="M232 152 L162 104 A39 39 0 1 1 224 64 Z" fill="#7dd3fc" />
+                <circle cx="192" cy="84" r="32" fill="#0ea5e9" stroke="#ffffff" stroke-width="3.5" />
+                <!-- ไอคอนใบไม้/โภชนาการ -->
+                <path d="M182 91 C182 78 194 71 204 74 C203 86 196 94 185 94 C183 94 182 93 182 91 Z" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" />
+                <path d="M180 95 L195 80" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+              </g>
 
-            <!-- 4. จัดการความเครียด (ผ่อนคลาย ทำสมาธิ) -->
-            <div class="bg-teal-50/75 border border-teal-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
-              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การจัดการความเครียด">
-                <!-- แสงอุ่นด้านหลัง -->
-                <circle cx="90" cy="64" r="42" fill="#ccfbf1" />
-                <circle cx="90" cy="64" r="30" fill="#fef9c3" opacity="0.75" />
-                <!-- ใบไม้ผ่อนคลาย -->
-                <path d="M36 92 Q45 72 62 84 Q50 98 36 92 Z" fill="#34d399" opacity="0.75" />
-                <path d="M144 92 Q135 72 118 84 Q130 98 144 92 Z" fill="#2dd4bf" opacity="0.75" />
-                <!-- คนนั่งสมาธิผ่อนคลาย -->
-                <circle cx="90" cy="40" r="13" fill="#f7b793" />
-                <path d="M77 38 C78 24 102 24 103 38 C98 32 82 32 77 38 Z" fill="#5c3a28" />
-                <path d="M84 41 Q86 43 88 41 M92 41 Q94 43 96 41" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
-                <path d="M87 46 Q90 48.5 93 46" fill="none" stroke="#3b2314" stroke-width="1.5" stroke-linecap="round" />
-                <!-- ลำตัวและท่านั่งขัดสมาธิ -->
-                <path d="M75 56 C78 52 102 52 105 56 L112 84 L68 84 Z" fill="#14b8a6" />
-                <path d="M68 84 C54 85 52 100 66 102 L114 102 C128 100 126 85 112 84 Z" fill="#0f766e" />
-                <!-- มือวางบนเข่า -->
-                <circle cx="64" cy="91" r="4.5" fill="#f7b793" />
-                <circle cx="116" cy="91" r="4.5" fill="#f7b793" />
-              </svg>
-              <span class="font-display font-semibold text-xs sm:text-sm text-teal-900 mt-1">จัดการความเครียด</span>
-            </div>
+              <!-- 2. ด้านขวาบน: จัดการความเครียด (สีแดงปะการัง Coral) -->
+              <g filter="url(#badgeShadow)">
+                <path d="M368 152 L376 64 A39 39 0 1 1 438 104 Z" fill="#fda4af" />
+                <circle cx="408" cy="84" r="32" fill="#f43f5e" stroke="#ffffff" stroke-width="3.5" />
+                <!-- ไอคอนความสงบ/สมดุลใจ -->
+                <path d="M408 71 C412 77 412 83 408 88 C404 83 404 77 408 71 Z" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M408 88 C401 87 396 83 395 77 C401 78 405 82 408 88 Z" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M408 88 C415 87 420 83 421 77 C415 78 411 82 408 88 Z" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M398 94 Q408 98 418 94" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+              </g>
 
-            <!-- 5. เลี่ยงพฤติกรรมเสี่ยง (ดูแลยาและป้องกันเสี่ยง) -->
-            <div class="bg-sky-50/75 border border-sky-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
-              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การหลีกเลี่ยงพฤติกรรมเสี่ยง">
-                <ellipse cx="90" cy="112" rx="46" ry="6" fill="#cbd5e1" opacity="0.5" />
-                <!-- แก้วน้ำสะอาด -->
-                <path d="M40 58 L68 58 L64 104 L44 104 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" />
-                <path d="M42 72 L66 72 L63 102 L45 102 Z" fill="#38bdf8" opacity="0.65" />
-                <!-- โล่สุขภาพแข็งแรง -->
-                <path d="M98 24 L132 36 V64 C132 84 118 98 98 106 C78 98 64 84 64 64 V36 Z" fill="#10b981" />
-                <path d="M98 31 L125 41 V63 C125 79 114 91 98 98 C82 91 71 79 71 63 V41 Z" fill="#34d399" />
-                <path d="M85 64 L94 73 L113 53" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-                <!-- หัวใจเล็กสดใส -->
-                <path d="M142 44 C142 44 134 38 134 33 C134 30 136.5 28 139 28 C140.5 28 141.5 29 142 30 C142.5 29 143.5 28 145 28 C147.5 28 150 30 150 33 C150 38 142 44 142 44 Z" fill="#fb7185" />
-              </svg>
-              <span class="font-display font-semibold text-xs sm:text-sm text-sky-900 mt-1">เลี่ยงพฤติกรรมเสี่ยง</span>
-            </div>
+              <!-- 3. ด้านขวา: เลี่ยงพฤติกรรมเสี่ยง (สีส้ม Orange) -->
+              <g filter="url(#badgeShadow)">
+                <path d="M436 270 L515 231 A39 39 0 1 1 515 309 Z" fill="#fdba74" />
+                <circle cx="515" cy="270" r="32" fill="#f97316" stroke="#ffffff" stroke-width="3.5" />
+                <!-- ไอคอนโล่ป้องกันความเสี่ยง -->
+                <path d="M515 256 L527 261 V270 C527 278 522 283 515 286 C508 283 503 278 503 270 V261 Z" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round" />
+                <path d="M510 271 L514 275 L521 267" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
 
-            <!-- 6. ความสัมพันธ์ (ครอบครัวและคนใกล้ชิด) -->
-            <div class="bg-rose-50/75 border border-rose-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
-              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ความสัมพันธ์และกำลังใจ">
-                <circle cx="90" cy="64" r="44" fill="#ffe4e6" opacity="0.7" />
-                <!-- หัวใจเชื่อมความสัมพันธ์ -->
-                <path d="M90 36 C90 36 78 27 78 20 C78 16 81 13 85 13 C87.5 13 89 14.5 90 16 C91 14.5 92.5 13 95 13 C99 13 102 16 102 20 C102 27 90 36 90 36 Z" fill="#f43f5e" />
-                <!-- คนที่ 1 (ซ้าย) -->
-                <circle cx="64" cy="56" r="14" fill="#f7b793" />
-                <path d="M50 54 C51 39 77 39 78 54 C73 47 55 47 50 54 Z" fill="#6b3e26" />
-                <circle cx="59" cy="57" r="1.5" fill="#3b2314" />
-                <circle cx="69" cy="57" r="1.5" fill="#3b2314" />
-                <path d="M61 62 Q64 65 67 62" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
-                <path d="M40 105 C40 83 50 74 64 74 C78 74 88 83 88 105 Z" fill="#f472b6" />
-                <!-- คนที่ 2 (ขวา) -->
-                <circle cx="116" cy="56" r="14" fill="#f5c6aa" />
-                <path d="M102 53 C103 39 129 39 130 53 C124 47 108 47 102 53 Z" fill="#334155" />
-                <circle cx="111" cy="57" r="1.5" fill="#3b2314" />
-                <circle cx="121" cy="57" r="1.5" fill="#3b2314" />
-                <path d="M113 62 Q116 65 119 62" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
-                <path d="M92 105 C92 83 102 74 116 74 C130 74 140 83 140 105 Z" fill="#38bdf8" />
-              </svg>
-              <span class="font-display font-semibold text-xs sm:text-sm text-rose-900 mt-1">ความสัมพันธ์</span>
-            </div>
+              <!-- 4. ด้านขวาล่าง: ความสัมพันธ์ (สีเหลืองอำพัน Amber) -->
+              <g filter="url(#badgeShadow)">
+                <path d="M368 388 L438 436 A39 39 0 1 1 376 476 Z" fill="#fde047" />
+                <circle cx="408" cy="456" r="32" fill="#eab308" stroke="#ffffff" stroke-width="3.5" />
+                <!-- ไอคอนความสัมพันธ์/ครอบครัว -->
+                <circle cx="402" cy="450" r="4.5" fill="none" stroke="#ffffff" stroke-width="2.2" />
+                <path d="M394 466 C394 460 398 457 402 457 C406 457 410 460 410 466" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="415" cy="451" r="4" fill="none" stroke="#ffffff" stroke-width="2.1" />
+                <path d="M411 466 C411 461 414 458 417 458 C420 458 423 461 423 466" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" />
+              </g>
 
+              <!-- 5. ด้านซ้ายล่าง: การนอนหลับ (สีเขียวมะนาว Lime) -->
+              <g filter="url(#badgeShadow)">
+                <path d="M232 388 L224 476 A39 39 0 1 1 162 436 Z" fill="#bef264" />
+                <circle cx="192" cy="456" r="32" fill="#84cc16" stroke="#ffffff" stroke-width="3.5" />
+                <!-- ไอคอนพระจันทร์เสี้ยว/การนอนหลับ -->
+                <path d="M198 461 A11 11 0 1 1 187 444 A8.5 8.5 0 0 0 198 461 Z" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round" />
+                <path d="M196 446 H202 L196 452 H202" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+
+              <!-- 6. ด้านซ้าย: การออกกำลังกาย (สีเขียวมรกต Emerald) -->
+              <g filter="url(#badgeShadow)">
+                <path d="M164 270 L85 309 A39 39 0 1 1 85 231 Z" fill="#6ee7b7" />
+                <circle cx="85" cy="270" r="32" fill="#10b981" stroke="#ffffff" stroke-width="3.5" />
+                <!-- ไอคอนคนออกกำลังกาย -->
+                <circle cx="89" cy="258" r="3.8" fill="#ffffff" />
+                <path d="M77 267 L84 264 L89 267 L95 264 M86 266 L83 275 L77 282 M83 275 L90 278 L93 284" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- วงล้อสีขาวแบ่ง 6 ช่อง (Main White Segmented Wheel) -->
+              <!-- ======================================================= -->
+              <circle cx="300" cy="270" r="184" fill="#ffffff" filter="url(#wheelShadow)" />
+
+              <!-- เส้นแบ่ง 6 ช่อง -->
+              <g stroke="#e2e8f0" stroke-width="2">
+                <line x1="300" y1="86" x2="300" y2="454" />
+                <line x1="140.6" y1="178" x2="459.4" y2="362" />
+                <line x1="459.4" y1="178" x2="140.6" y2="362" />
+              </g>
+
+              <!-- วงแหวนสีเชื่อมจิ๊กซอว์ด้านในทั้ง 6 ด้าน -->
+              <g fill="none" stroke-width="13" stroke-linecap="butt">
+                <!-- ซ้ายบน: โภชนาการ (Sky) -->
+                <path d="M234.2 232 A76 76 0 0 1 300 194" stroke="#38bdf8" />
+                <!-- ขวาบน: จัดการความเครียด (Coral) -->
+                <path d="M300 194 A76 76 0 0 1 365.8 232" stroke="#fb7185" />
+                <!-- ขวา: เลี่ยงพฤติกรรมเสี่ยง (Orange) -->
+                <path d="M365.8 232 A76 76 0 0 1 365.8 308" stroke="#fb923c" />
+                <!-- ขวาล่าง: ความสัมพันธ์ (Amber) -->
+                <path d="M365.8 308 A76 76 0 0 1 300 346" stroke="#fbbf24" />
+                <!-- ซ้ายล่าง: การนอนหลับ (Lime) -->
+                <path d="M300 346 A76 76 0 0 1 234.2 308" stroke="#84cc16" />
+                <!-- ซ้าย: การออกกำลังกาย (Emerald) -->
+                <path d="M234.2 308 A76 76 0 0 1 234.2 232" stroke="#34d399" />
+              </g>
+
+              <!-- ปุ่มจิ๊กซอว์ยื่นเข้าแต่ละช่อง -->
+              <circle cx="256" cy="194" r="8" fill="#38bdf8" />
+              <circle cx="344" cy="194" r="8" fill="#fb7185" />
+              <circle cx="388" cy="270" r="8" fill="#fb923c" />
+              <circle cx="344" cy="346" r="8" fill="#fbbf24" />
+              <circle cx="256" cy="346" r="8" fill="#84cc16" />
+              <circle cx="212" cy="270" r="8" fill="#34d399" />
+
+              <!-- ======================================================= -->
+              <!-- ข้อความชื่อ 6 ด้านภายในวงล้อ (ภาษาไทย + อังกฤษชัดเจน) -->
+              <!-- ======================================================= -->
+              <!-- 1. โภชนาการ -->
+              <g text-anchor="middle" font-family="Prompt, sans-serif">
+                <text x="234" y="148" font-size="14" font-weight="700" fill="#0369a1">โภชนาการ</text>
+                <text x="234" y="165" font-size="10.5" font-weight="500" fill="#64748b">Nutrition</text>
+              </g>
+
+              <!-- 2. จัดการความเครียด -->
+              <g text-anchor="middle" font-family="Prompt, sans-serif">
+                <text x="366" y="142" font-size="13.5" font-weight="700" fill="#be123c">จัดการ</text>
+                <text x="366" y="159" font-size="13.5" font-weight="700" fill="#be123c">ความเครียด</text>
+                <text x="366" y="174" font-size="10" font-weight="500" fill="#64748b">Stress Care</text>
+              </g>
+
+              <!-- 3. เลี่ยงพฤติกรรมเสี่ยง -->
+              <g text-anchor="middle" font-family="Prompt, sans-serif">
+                <text x="434" y="258" font-size="13" font-weight="700" fill="#c2410c">เลี่ยงพฤติกรรม</text>
+                <text x="434" y="275" font-size="13" font-weight="700" fill="#c2410c">เสี่ยง</text>
+                <text x="434" y="291" font-size="10" font-weight="500" fill="#64748b">Avoid Risk</text>
+              </g>
+
+              <!-- 4. ความสัมพันธ์ -->
+              <g text-anchor="middle" font-family="Prompt, sans-serif">
+                <text x="366" y="384" font-size="14" font-weight="700" fill="#a16207">ความสัมพันธ์</text>
+                <text x="366" y="401" font-size="10.5" font-weight="500" fill="#64748b">Social Support</text>
+              </g>
+
+              <!-- 5. การนอนหลับ -->
+              <g text-anchor="middle" font-family="Prompt, sans-serif">
+                <text x="234" y="384" font-size="14" font-weight="700" fill="#4d7c0f">การนอนหลับ</text>
+                <text x="234" y="401" font-size="10.5" font-weight="500" fill="#64748b">Quality Sleep</text>
+              </g>
+
+              <!-- 6. การออกกำลังกาย -->
+              <g text-anchor="middle" font-family="Prompt, sans-serif">
+                <text x="166" y="258" font-size="13.5" font-weight="700" fill="#047857">การออก</text>
+                <text x="166" y="275" font-size="13.5" font-weight="700" fill="#047857">กำลังกาย</text>
+                <text x="166" y="291" font-size="10" font-weight="500" fill="#64748b">Physical Activity</text>
+              </g>
+
+              <!-- ======================================================= -->
+              <!-- วงกลมตรงกลางพร้อมหกเหลี่ยมสุขภาพ (Centerpiece Hexagon) -->
+              <!-- ======================================================= -->
+              <circle cx="300" cy="270" r="69" fill="#ffffff" />
+              <polygon points="274,225 326,225 352,270 326,315 274,315 248,270" fill="url(#centerHexGrad)" />
+
+              <!-- ภาพเงาสีขาวของคนวิ่งออกกำลังกายคู่กัน (สื่อถึง Healthspan ที่แข็งแรง) -->
+              <g fill="#ffffff">
+                <!-- คนซ้าย -->
+                <circle cx="290" cy="244" r="5.5" />
+                <path d="M286 252 C291 251 295 255 294 261 L291 273 L298 286 L293 299 L288 297 L292 286 L285 277 L279 290 L273 296 L269 292 L275 285 L281 269 L275 266 L278 261 L284 262 Z" />
+                <!-- คนขวา -->
+                <circle cx="311" cy="246" r="5.2" />
+                <path d="M308 253 C313 253 317 257 316 263 L313 274 L321 286 L317 299 L312 297 L315 287 L309 278 L305 290 L300 297 L296 293 L301 286 L305 270 L300 267 L302 262 L307 263 Z" />
+              </g>
+
+              <!-- จุดสี 6 ด้านใต้รูปหกเหลี่ยม -->
+              <circle cx="275" cy="326" r="3" fill="#38bdf8" />
+              <circle cx="285" cy="326" r="3" fill="#fb7185" />
+              <circle cx="295" cy="326" r="3" fill="#fb923c" />
+              <circle cx="305" cy="326" r="3" fill="#fbbf24" />
+              <circle cx="315" cy="326" r="3" fill="#84cc16" />
+              <circle cx="325" cy="326" r="3" fill="#34d399" />
+            </svg>
           </div>
 
           <!-- ช่องกรอกชื่อผู้ประเมิน (ไม่บังคับ) -->
