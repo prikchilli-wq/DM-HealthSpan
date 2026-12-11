@@ -25,7 +25,7 @@
     };
   </script>
 
-  <!-- Chart.js สำหรับสร้างกราฟเรดาร์ (Radar Chart) -->
+  <!-- Chart.js สำหรับสร้างกราฟเรดาร์และกราฟรายงานผู้บริหาร -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
@@ -91,6 +91,19 @@
         max-height: 280px !important;
         margin: 0 auto !important;
       }
+
+      /* ตั้งค่าพิเศษสำหรับพิมพ์รายงานผู้บริหารแบบ 1 หน้า (One-Page Executive Print) */
+      .print-onepage-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
+      .print-kpi-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
     }
   </style>
 </head>
@@ -105,10 +118,10 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- ส่วนหัวของแอป (Header) -->
+  <!-- ส่วนหัวของแอป (Header) โทน Teal/Emerald -->
   <!-- ========================================================= -->
   <header class="bg-white/95 backdrop-blur-md border-b border-teal-100 sticky top-0 z-30 shadow-xs no-print">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -132,71 +145,227 @@
     </div>
   </header>
 
-  <!-- พื้นที่เนื้อหาหลัก -->
-  <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 print-container">
+  <!-- พื้นที่เนื้อหาหลัก (ปรับขนาดให้เหมาะสมทั้งมือถือ iPad และคอมพิวเตอร์) -->
+  <main id="main-container" class="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-3.5 sm:px-6 md:px-8 py-5 sm:py-8 print-container transition-all">
 
     <!-- ========================================================= -->
     <!-- ส่วนที่ 1: หน้าต้อนรับ (Welcome Screen) -->
     <!-- ========================================================= -->
-    <section id="view-welcome" class="fade-in">
+    <section id="view-welcome" class="fade-in space-y-5">
       <div class="bg-white rounded-3xl shadow-sm border border-teal-100/80 overflow-hidden">
-        <!-- แบนเนอร์ด้านบน -->
-        <div class="bg-gradient-to-br from-teal-600 via-teal-600 to-emerald-600 px-6 sm:px-10 py-8 sm:py-10 text-white relative overflow-hidden">
+
+        <!-- โลโก้โรงพยาบาลสมิติเวช ศรีราชา (แสดงเฉพาะหน้าแรกเท่านั้น) -->
+        <div class="bg-white px-5 sm:px-10 py-4 sm:py-5 border-b border-teal-100/70 flex items-center justify-center sm:justify-between gap-4">
+          <div class="flex items-center justify-center">
+            <!-- แสดงไฟล์รูปโลโก้จริงหากอัปโหลด logo-collab-sriracha.png ไว้คู่กับ index.html หากไม่มีจะแสดงโลโก้ SVG สำรองอัตโนมัติ -->
+            <img
+              src="logo-collab-sriracha.png"
+              alt="โรงพยาบาลสมิติเวช ศรีราชา"
+              class="h-12 sm:h-14 md:h-16 w-auto object-contain"
+              onerror="this.classList.add('hidden'); document.getElementById('samitivej-svg-fallback').classList.remove('hidden');"
+            />
+            <svg id="samitivej-svg-fallback" class="hidden h-12 sm:h-14 md:h-16 w-auto" viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="โรงพยาบาลสมิติเวช ศรีราชา">
+              <g transform="translate(8, 8)">
+                <polygon points="32,0 62,0 62,32 94,32 94,62 62,62 62,94 32,94 32,62 0,62 0,32 32,32" fill="#A68A64" />
+                <polygon points="0,28 28,28 28,0" fill="#006B4F" />
+                <polygon points="66,0 66,28 94,28" fill="#006B4F" />
+                <polygon points="0,66 28,66 28,94" fill="#006B4F" />
+                <polygon points="66,66 94,66 66,94" fill="#006B4F" />
+              </g>
+              <text x="122" y="45" font-family="Prompt, Sarabun, sans-serif" font-size="36" font-weight="700" fill="#006B4F">สมิติเวช</text>
+              <text x="122" y="74" font-family="Prompt, Arial, sans-serif" font-size="25" font-weight="600" letter-spacing="2.2" fill="#006B4F">SAMITIVEJ</text>
+              <text x="122" y="98" font-family="Prompt, Sarabun, sans-serif" font-size="18" font-weight="600" fill="#A68A64">ศรีราชา</text>
+              <text x="188" y="98" font-family="Prompt, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="1.2" fill="#006B4F">SRIRACHA</text>
+            </svg>
+          </div>
+          <div class="hidden sm:block text-right">
+            <p class="font-display font-semibold text-teal-800 text-sm md:text-base">แผนกอายุรกรรม</p>
+            <p class="text-xs md:text-sm text-slate-500">โรงพยาบาลสมิติเวช ศรีราชา</p>
+          </div>
+        </div>
+
+        <!-- แบนเนอร์ด้านบน (นำข้อความระบุเวลาด้านบนออกเรียบร้อย) -->
+        <div class="bg-gradient-to-br from-teal-600 via-teal-600 to-emerald-600 px-5 sm:px-10 py-7 sm:py-9 text-white relative overflow-hidden">
           <div class="absolute -right-10 -top-10 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
           <div class="absolute -left-10 -bottom-12 w-40 h-40 bg-emerald-300/20 rounded-full blur-2xl"></div>
 
-          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 text-teal-50 text-xs sm:text-sm font-display font-medium px-3.5 py-1.5 rounded-full mb-4">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>ประเมินง่าย ใช้เวลาเพียง 2–3 นาที</span>
-          </div>
-
-          <h2 class="font-display text-2xl sm:text-3xl font-bold leading-snug mb-3">
+          <h2 class="font-display text-xl sm:text-2xl md:text-3xl font-bold leading-snug mb-3 relative z-10">
             แบบประเมินสุขภาพ 6 Pillars of Healthspan สำหรับผู้ป่วยเบาหวาน
           </h2>
-          <p class="text-teal-50 text-base sm:text-lg leading-relaxed max-w-2xl">
+          <p class="text-teal-50 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl relative z-10">
             สำรวจพฤติกรรมสุขภาพทั้ง 6 ด้านในชีวิตประจำวัน เพื่อค้นหาจุดแข็งและด้านที่ควรดูแลเพิ่มเติม ช่วยให้คุณควบคุมระดับน้ำตาลและมีคุณภาพชีวิตที่ดีอย่างยั่งยืน
           </p>
         </div>
 
-        <!-- รายละเอียดและช่องกรอกชื่อ (ไม่บังคับ) -->
-        <div class="p-6 sm:p-10 space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="bg-teal-50/60 border border-teal-100 rounded-2xl p-4 flex sm:flex-col items-center sm:items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-teal-600/10 text-teal-700 flex items-center justify-center shrink-0 font-display font-bold text-lg">18</div>
-              <div>
-                <p class="font-display font-semibold text-slate-800 text-base">คำถาม 18 ข้อ</p>
-                <p class="text-sm text-slate-600">แบ่งเป็น 6 ด้าน ด้านละ 3 ข้อ</p>
-              </div>
+        <!-- ภาพประกอบแบบประเมินสไตล์ Flat Vector โทนสดใส สบายตา (แนวเดียวกับตัวอย่าง 6 ด้าน) -->
+        <div class="p-5 sm:p-8 md:p-10 space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+
+            <!-- 1. โภชนาการ (ชามสลัดผักสดใส) -->
+            <div class="bg-emerald-50/75 border border-emerald-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
+              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="โภชนาการเพื่อสุขภาพ">
+                <ellipse cx="90" cy="113" rx="48" ry="6" fill="#cbd5e1" opacity="0.55" />
+                <!-- ผักสลัดใบเขียว -->
+                <circle cx="52" cy="64" r="18" fill="#4ade80" />
+                <circle cx="72" cy="54" r="20" fill="#22c55e" />
+                <circle cx="96" cy="52" r="21" fill="#4ade80" />
+                <circle cx="118" cy="58" r="19" fill="#22c55e" />
+                <circle cx="132" cy="67" r="15" fill="#16a34a" />
+                <!-- แตงกวาฝาน -->
+                <circle cx="116" cy="68" r="11" fill="#15803d" />
+                <circle cx="116" cy="68" r="8.5" fill="#bbf7d0" />
+                <circle cx="76" cy="68" r="10" fill="#15803d" />
+                <circle cx="76" cy="68" r="7.5" fill="#bbf7d0" />
+                <!-- พริกหวานเหลือง / เต้าหู้ -->
+                <rect x="86" y="47" width="12" height="12" rx="2.5" transform="rotate(14 92 53)" fill="#fef08a" stroke="#eab308" stroke-width="1" />
+                <rect x="52" y="61" width="11" height="11" rx="2.5" transform="rotate(-12 57 66)" fill="#fef9c3" stroke="#eab308" stroke-width="1" />
+                <!-- มะเขือเทศหั่นเสี้ยว -->
+                <path d="M58 78 A16 16 0 0 1 86 67 Z" fill="#ef4444" />
+                <path d="M62 76 A12 12 0 0 1 82 68 Z" fill="#fca5a5" />
+                <path d="M92 78 A17 17 0 0 1 122 72 Z" fill="#dc2626" />
+                <path d="M96 76 A13 13 0 0 1 118 72 Z" fill="#fca5a5" />
+                <!-- มะกอกดำและพริกไทย -->
+                <ellipse cx="48" cy="76" rx="6" ry="4" fill="#1e293b" />
+                <ellipse cx="130" cy="76" rx="6.5" ry="4.5" fill="#1e293b" />
+                <circle cx="80" cy="36" r="1.6" fill="#475569" />
+                <circle cx="94" cy="32" r="1.8" fill="#475569" />
+                <circle cx="106" cy="37" r="1.4" fill="#475569" />
+                <!-- ชามสลัดสีฟ้าสดใส -->
+                <path d="M38 76 Q90 83 142 76 C140 100 118 113 90 113 C62 113 40 100 38 76 Z" fill="#0ea5e9" />
+                <path d="M44 80 Q90 86 136 80 C134 94 116 105 90 105 C64 105 46 94 44 80 Z" fill="#38bdf8" opacity="0.45" />
+              </svg>
+              <span class="font-display font-semibold text-xs sm:text-sm text-emerald-900 mt-1">โภชนาการ</span>
             </div>
-            <div class="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-4 flex sm:flex-col items-center sm:items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div>
-                <p class="font-display font-semibold text-slate-800 text-base">รวดเร็ว ไม่ซับซ้อน</p>
-                <p class="text-sm text-slate-600">ใช้เวลาทำประมาณ 2–3 นาที</p>
-              </div>
+
+            <!-- 2. การออกกำลังกาย (ฝึกความแข็งแรง/ขยับร่างกาย) -->
+            <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
+              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การออกกำลังกาย">
+                <!-- พื้นหลังโค้งสีน้ำเงินเข้ม -->
+                <path d="M22 108 C22 86 58 76 94 82 C130 88 158 84 158 108 C158 117 125 120 90 120 C52 120 22 117 22 108 Z" fill="#1e3a5f" opacity="0.9" />
+                <!-- ม้านั่งออกกำลังกาย -->
+                <rect x="44" y="75" width="92" height="9" rx="3" fill="#2563eb" />
+                <rect x="52" y="84" width="6" height="27" rx="2" fill="#cbd5e1" />
+                <rect x="122" y="84" width="6" height="27" rx="2" fill="#cbd5e1" />
+                <!-- ผู้หญิงออกกำลังกายยกดัมเบล -->
+                <!-- ผมหางม้า -->
+                <path d="M44 26 C35 22 29 31 32 42 C37 40 42 36 46 32 Z" fill="#7c4a2d" />
+                <circle cx="48" cy="36" r="10.5" fill="#f5c6aa" />
+                <path d="M40 31 C43 22 57 22 58 33 C53 29 46 29 40 31 Z" fill="#7c4a2d" />
+                <!-- ลำตัวเสื้อกีฬา -->
+                <path d="M55 44 L96 42 C102 42 105 49 102 55 L60 55 Z" fill="#9d6b89" />
+                <!-- กางเกงเลกกิ้งและขา -->
+                <path d="M96 42 C108 42 114 52 110 66 L101 105 L91 105 L96 66 L88 55 Z" fill="#334155" />
+                <path d="M103 58 L124 68 L131 61 L136 66 L124 76 L100 68 Z" fill="#334155" />
+                <!-- รองเท้าผ้าใบ -->
+                <path d="M84 105 L102 105 L102 111 L82 111 C80 111 81 105 84 105 Z" fill="#9d6b89" />
+                <path d="M129 61 L137 53 L142 58 L134 67 Z" fill="#9d6b89" />
+                <!-- แขนและดัมเบล -->
+                <path d="M58 51 L62 73 L69 73 L66 51 Z" fill="#f5c6aa" />
+                <rect x="57" y="69" width="16" height="4" rx="2" fill="#475569" />
+                <rect x="54" y="66" width="5" height="10" rx="2" fill="#6b3e5b" />
+                <rect x="71" y="66" width="5" height="10" rx="2" fill="#6b3e5b" />
+              </svg>
+              <span class="font-display font-semibold text-xs sm:text-sm text-amber-900 mt-1">การออกกำลังกาย</span>
             </div>
-            <div class="bg-cyan-50/60 border border-cyan-100 rounded-2xl p-4 flex sm:flex-col items-center sm:items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-cyan-600/10 text-cyan-700 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-                </svg>
-              </div>
-              <div>
-                <p class="font-display font-semibold text-slate-800 text-base">สรุปผลด้วยกราฟ</p>
-                <p class="text-sm text-slate-600">พร้อมคำแนะนำเฉพาะบุคคล</p>
-              </div>
+
+            <!-- 3. การนอนหลับ (นอนหลับพักผ่อนสบาย) -->
+            <div class="bg-indigo-50/75 border border-indigo-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
+              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การนอนหลับที่มีคุณภาพ">
+                <!-- หมอนนุ่ม -->
+                <rect x="86" y="34" width="68" height="54" rx="14" transform="rotate(11 120 61)" fill="#e2e8f0" />
+                <path d="M98 79 Q124 85 148 76" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" />
+                <!-- ผมยาวสีน้ำตาล -->
+                <path d="M74 36 C96 20 126 30 128 52 C129 68 112 79 96 80 C84 81 74 70 74 36 Z" fill="#4a2c20" />
+                <!-- ใบหน้าหลับตาพริ้มและแก้มชมพู -->
+                <circle cx="105" cy="54" r="18" fill="#f7b793" />
+                <path d="M91 40 C102 31 118 35 123 49 C117 44 104 42 91 40 Z" fill="#4a2c20" />
+                <circle cx="95" cy="59" r="3.8" fill="#fb7185" opacity="0.5" />
+                <circle cx="114" cy="61" r="3.8" fill="#fb7185" opacity="0.5" />
+                <!-- ดวงตาหลับและรอยยิ้ม -->
+                <path d="M98 51 Q101 55 104 52" fill="none" stroke="#3b2314" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M111 54 Q114 58 117 55" fill="none" stroke="#3b2314" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M103 61 Q106 64 109 62" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
+                <!-- เสื้อนอนสีชมพูและแขน -->
+                <path d="M44 55 C56 43 76 44 82 58 L91 92 L120 89 L121 103 L76 107 C64 108 52 96 44 55 Z" fill="#fb7185" />
+                <path d="M120 91 L138 77 C142 74 146 78 143 82 L124 101 Z" fill="#f7b793" />
+                <!-- ผ้าห่มสีขาว -->
+                <path d="M16 58 C34 50 56 54 62 72 L70 118 L16 118 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+                <!-- สัญลักษณ์ Zzz -->
+                <text x="136" y="34" font-family="Prompt, sans-serif" font-size="13" font-weight="700" fill="#6366f1" opacity="0.8">Z</text>
+                <text x="148" y="25" font-family="Prompt, sans-serif" font-size="10" font-weight="700" fill="#818cf8" opacity="0.75">z</text>
+              </svg>
+              <span class="font-display font-semibold text-xs sm:text-sm text-indigo-900 mt-1">การนอนหลับ</span>
             </div>
+
+            <!-- 4. จัดการความเครียด (ผ่อนคลาย ทำสมาธิ) -->
+            <div class="bg-teal-50/75 border border-teal-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
+              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การจัดการความเครียด">
+                <!-- แสงอุ่นด้านหลัง -->
+                <circle cx="90" cy="64" r="42" fill="#ccfbf1" />
+                <circle cx="90" cy="64" r="30" fill="#fef9c3" opacity="0.75" />
+                <!-- ใบไม้ผ่อนคลาย -->
+                <path d="M36 92 Q45 72 62 84 Q50 98 36 92 Z" fill="#34d399" opacity="0.75" />
+                <path d="M144 92 Q135 72 118 84 Q130 98 144 92 Z" fill="#2dd4bf" opacity="0.75" />
+                <!-- คนนั่งสมาธิผ่อนคลาย -->
+                <circle cx="90" cy="40" r="13" fill="#f7b793" />
+                <path d="M77 38 C78 24 102 24 103 38 C98 32 82 32 77 38 Z" fill="#5c3a28" />
+                <path d="M84 41 Q86 43 88 41 M92 41 Q94 43 96 41" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M87 46 Q90 48.5 93 46" fill="none" stroke="#3b2314" stroke-width="1.5" stroke-linecap="round" />
+                <!-- ลำตัวและท่านั่งขัดสมาธิ -->
+                <path d="M75 56 C78 52 102 52 105 56 L112 84 L68 84 Z" fill="#14b8a6" />
+                <path d="M68 84 C54 85 52 100 66 102 L114 102 C128 100 126 85 112 84 Z" fill="#0f766e" />
+                <!-- มือวางบนเข่า -->
+                <circle cx="64" cy="91" r="4.5" fill="#f7b793" />
+                <circle cx="116" cy="91" r="4.5" fill="#f7b793" />
+              </svg>
+              <span class="font-display font-semibold text-xs sm:text-sm text-teal-900 mt-1">จัดการความเครียด</span>
+            </div>
+
+            <!-- 5. เลี่ยงพฤติกรรมเสี่ยง (ดูแลยาและป้องกันเสี่ยง) -->
+            <div class="bg-sky-50/75 border border-sky-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
+              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="การหลีกเลี่ยงพฤติกรรมเสี่ยง">
+                <ellipse cx="90" cy="112" rx="46" ry="6" fill="#cbd5e1" opacity="0.5" />
+                <!-- แก้วน้ำสะอาด -->
+                <path d="M40 58 L68 58 L64 104 L44 104 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" />
+                <path d="M42 72 L66 72 L63 102 L45 102 Z" fill="#38bdf8" opacity="0.65" />
+                <!-- โล่สุขภาพแข็งแรง -->
+                <path d="M98 24 L132 36 V64 C132 84 118 98 98 106 C78 98 64 84 64 64 V36 Z" fill="#10b981" />
+                <path d="M98 31 L125 41 V63 C125 79 114 91 98 98 C82 91 71 79 71 63 V41 Z" fill="#34d399" />
+                <path d="M85 64 L94 73 L113 53" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- หัวใจเล็กสดใส -->
+                <path d="M142 44 C142 44 134 38 134 33 C134 30 136.5 28 139 28 C140.5 28 141.5 29 142 30 C142.5 29 143.5 28 145 28 C147.5 28 150 30 150 33 C150 38 142 44 142 44 Z" fill="#fb7185" />
+              </svg>
+              <span class="font-display font-semibold text-xs sm:text-sm text-sky-900 mt-1">เลี่ยงพฤติกรรมเสี่ยง</span>
+            </div>
+
+            <!-- 6. ความสัมพันธ์ (ครอบครัวและคนใกล้ชิด) -->
+            <div class="bg-rose-50/75 border border-rose-100 rounded-2xl p-3 flex flex-col items-center text-center shadow-2xs">
+              <svg viewBox="0 0 180 125" class="w-full h-24 sm:h-28 object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ความสัมพันธ์และกำลังใจ">
+                <circle cx="90" cy="64" r="44" fill="#ffe4e6" opacity="0.7" />
+                <!-- หัวใจเชื่อมความสัมพันธ์ -->
+                <path d="M90 36 C90 36 78 27 78 20 C78 16 81 13 85 13 C87.5 13 89 14.5 90 16 C91 14.5 92.5 13 95 13 C99 13 102 16 102 20 C102 27 90 36 90 36 Z" fill="#f43f5e" />
+                <!-- คนที่ 1 (ซ้าย) -->
+                <circle cx="64" cy="56" r="14" fill="#f7b793" />
+                <path d="M50 54 C51 39 77 39 78 54 C73 47 55 47 50 54 Z" fill="#6b3e26" />
+                <circle cx="59" cy="57" r="1.5" fill="#3b2314" />
+                <circle cx="69" cy="57" r="1.5" fill="#3b2314" />
+                <path d="M61 62 Q64 65 67 62" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M40 105 C40 83 50 74 64 74 C78 74 88 83 88 105 Z" fill="#f472b6" />
+                <!-- คนที่ 2 (ขวา) -->
+                <circle cx="116" cy="56" r="14" fill="#f5c6aa" />
+                <path d="M102 53 C103 39 129 39 130 53 C124 47 108 47 102 53 Z" fill="#334155" />
+                <circle cx="111" cy="57" r="1.5" fill="#3b2314" />
+                <circle cx="121" cy="57" r="1.5" fill="#3b2314" />
+                <path d="M113 62 Q116 65 119 62" fill="none" stroke="#3b2314" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M92 105 C92 83 102 74 116 74 C130 74 140 83 140 105 Z" fill="#38bdf8" />
+              </svg>
+              <span class="font-display font-semibold text-xs sm:text-sm text-rose-900 mt-1">ความสัมพันธ์</span>
+            </div>
+
           </div>
 
           <!-- ช่องกรอกชื่อผู้ประเมิน (ไม่บังคับ) -->
-          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5">
             <label for="patient-name" class="block font-display font-medium text-slate-800 text-base mb-1.5">
               ชื่อ-นามสกุล หรือชื่อเล่น <span class="text-slate-500 font-normal text-sm">(ไม่บังคับ)</span>
             </label>
@@ -223,13 +392,27 @@
           </div>
         </div>
       </div>
+
+      <!-- ลิงก์เข้าสู่ระบบหลังบ้าน (Executive Dashboard) สำหรับเจ้าหน้าที่/ผู้บริหาร -->
+      <div class="text-center pt-1 no-print">
+        <button
+          id="btn-open-admin-modal"
+          type="button"
+          class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-500 hover:text-teal-700 font-display font-medium px-4 py-2 rounded-full hover:bg-teal-50/80 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>สำหรับเจ้าหน้าที่ / ดูรายงานภาพรวมผู้บริหาร (Executive Dashboard)</span>
+        </button>
+      </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- ส่วนที่ 2: หน้าทำแบบประเมิน (Step-by-Step 6 ขั้นตอน) -->
+    <!-- ส่วนที่ 2: หน้าทำแบบประเมิน (Step-by-Step Wizard 6 ขั้นตอน) -->
     <!-- ========================================================= -->
     <section id="view-quiz" class="hidden fade-in space-y-5">
-      <!-- แถบความคืบหน้า -->
+      <!-- แถบความคืบหน้า (Progress Bar) -->
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-teal-100/80">
         <div class="flex items-center justify-between mb-2.5">
           <span id="step-indicator-text" class="font-display font-semibold text-teal-700 text-base">
@@ -245,9 +428,13 @@
 
         <!-- หัวข้อของด้านปัจจุบัน -->
         <div class="mt-4 pt-4 border-t border-slate-100 flex items-start gap-3.5">
-          <div id="pillar-icon-box" class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100"></div>
+          <div id="pillar-icon-box" class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100">
+            <!-- ไอคอนถูกเติมด้วย JS -->
+          </div>
           <div>
-            <h2 id="pillar-title" class="font-display font-bold text-xl sm:text-2xl text-slate-800 leading-snug"></h2>
+            <h2 id="pillar-title" class="font-display font-bold text-lg sm:text-2xl text-slate-800 leading-snug">
+              <!-- ชื่อด้าน -->
+            </h2>
             <p class="text-sm sm:text-base text-slate-500 mt-0.5">
               กรุณาเลือกคำตอบที่ตรงกับพฤติกรรมของท่านในช่วง 2–4 สัปดาห์ที่ผ่านมา
             </p>
@@ -264,7 +451,9 @@
       </div>
 
       <!-- รายการคำถาม 3 ข้อของด้านปัจจุบัน -->
-      <div id="questions-container" class="space-y-4"></div>
+      <div id="questions-container" class="space-y-4">
+        <!-- สร้างการ์ดคำถามด้วย JavaScript -->
+      </div>
 
       <!-- ปุ่มนำทาง ย้อนกลับ / ถัดไป -->
       <div class="flex items-center justify-between gap-3 pt-2 pb-4">
@@ -297,14 +486,14 @@
     <!-- ========================================================= -->
     <section id="view-results" class="hidden fade-in space-y-6">
 
-      <!-- แถบสถานะการบันทึกข้อมูลเข้า Google Sheets (แสดงเมื่อตั้งค่า URL แล้ว) -->
+      <!-- แถบสถานะการบันทึกข้อมูลเข้า Google Sheets -->
       <div id="sheet-sync-status" class="hidden items-center justify-center gap-2 text-sm font-display font-medium px-4 py-2.5 rounded-2xl border no-print">
         <span id="sheet-sync-icon"></span>
         <span id="sheet-sync-text">กำลังบันทึกผลคะแนนเข้าสู่ระบบ...</span>
       </div>
 
       <!-- หัวข้อรายงานผลและคะแนนรวม -->
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-teal-100/80 print-card">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-teal-100/80 print-card">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <p class="text-xs sm:text-sm font-display font-semibold text-teal-600">ผลการประเมินสุขภาพเบื้องต้น</p>
@@ -325,7 +514,9 @@
               <span class="font-display text-xl text-slate-400 font-medium">/ 36 คะแนน</span>
             </div>
             <div class="mt-3">
-              <span id="overall-level-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base"></span>
+              <span id="overall-level-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-sm sm:text-base">
+                <!-- เติมด้วย JS -->
+              </span>
             </div>
           </div>
 
@@ -340,19 +531,70 @@
                 <div id="overall-progress-bar" class="h-full rounded-full transition-all duration-700" style="width: 0%"></div>
               </div>
             </div>
-            <p id="overall-advice-text" class="text-base text-slate-700 leading-relaxed bg-teal-50/70 p-4 rounded-2xl border border-teal-100"></p>
+            <p id="overall-advice-text" class="text-base text-slate-700 leading-relaxed bg-teal-50/70 p-4 rounded-2xl border border-teal-100">
+              <!-- คำแนะนำภาพรวม -->
+            </p>
           </div>
         </div>
       </div>
 
-      <!-- กราฟเรดาร์ (Radar Chart) -->
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-teal-100/80 print-card">
+      <!-- กราฟเรดาร์ (Radar Chart) ปรับขนาดให้สมดุลและไม่ตัดตัวอักษรทั้งมือถือ iPad และคอมพิวเตอร์ -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-teal-100/80 print-card">
         <div class="mb-4 text-center sm:text-left">
-          <h3 class="font-display text-xl font-bold text-slate-800">แผนภาพสมดุลสุขภาพ 6 ด้าน (Radar Chart)</h3>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800">แผนภาพสมดุลสุขภาพ 6 ด้าน (Radar Chart)</h3>
           <p class="text-sm sm:text-base text-slate-500">แสดงคะแนนรายด้าน (เต็มด้านละ 6 คะแนน) ยิ่งพื้นที่กว้างและสมดุล ยิ่งสะท้อนสุขภาพที่ดีรอบด้าน</p>
         </div>
-        <div class="relative w-full max-w-md mx-auto aspect-square max-h-[360px]">
+        <div class="relative w-full max-w-xl mx-auto h-[300px] sm:h-[370px] md:h-[400px]">
           <canvas id="healthspanRadarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- กล่องติดต่อด่วนสำหรับกรณีผลประเมิน "ควรได้รับการดูแลใกล้ชิด" (< 18 คะแนน) -->
+      <div id="urgent-care-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-5 sm:p-6 shadow-sm print-card">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-display text-lg sm:text-xl font-bold text-rose-900">
+              ผลการประเมินอยู่ในระดับ "ควรได้รับการดูแลอย่างใกล้ชิด"
+            </h3>
+            <p class="text-sm sm:text-base text-rose-800 mt-1 leading-relaxed">
+              ทีมแพทย์และพยาบาลพร้อมให้คำปรึกษาและช่วยวางแผนดูแลสุขภาพอย่างใกล้ชิด ท่านสามารถติดต่อเจ้าหน้าที่ได้ทันทีผ่านช่องทางด้านล่างครับ
+            </p>
+            <div class="mt-4 flex flex-col sm:flex-row gap-3 no-print">
+              <a
+                href="tel:033320123"
+                class="flex-1 py-3.5 px-5 bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-display font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2.5"
+              >
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                <span>โทรออกทันที (033-320-123)</span>
+              </a>
+              <a
+                id="btn-urgent-line-oa"
+                href="https://lin.ee/eD4VtQv"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="เชื่อมต่อ LINE OA ทันที"
+                class="flex-1 py-3.5 px-5 bg-[#06C755] hover:bg-[#05b34c] active:scale-[0.98] text-white font-display font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" />
+                </svg>
+                <span>ทัก LINE OA ติดต่อเจ้าหน้าที่ทันที</span>
+              </a>
+            </div>
+            <p class="mt-2.5 text-xs text-rose-700/90 no-print">
+              ลิงก์ LINE OA: <a href="https://lin.ee/eD4VtQv" target="_blank" rel="noopener noreferrer" class="underline font-semibold hover:text-rose-900">https://lin.ee/eD4VtQv</a>
+            </p>
+            <p class="hidden print:block text-sm text-rose-900 font-semibold mt-2">
+              ช่องทางติดต่อด่วน: โทร. 033-320-123 | LINE: https://lin.ee/eD4VtQv
+            </p>
+          </div>
         </div>
       </div>
 
@@ -413,15 +655,29 @@
               </p>
             </div>
           </div>
-          <a
-            href="tel:038320300"
-            class="w-full sm:w-auto px-5 py-3 bg-white hover:bg-teal-50 active:scale-[0.98] text-teal-700 font-display font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 no-print"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-            </svg>
-            <span>กดโทรออก</span>
-          </a>
+          <div class="w-full sm:w-auto flex flex-col sm:flex-row gap-2.5 shrink-0 no-print">
+            <a
+              href="tel:038320300"
+              class="w-full sm:w-auto px-5 py-3 bg-white hover:bg-teal-50 active:scale-[0.98] text-teal-700 font-display font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 shrink-0"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+              <span>กดโทรออก</span>
+            </a>
+            <a
+              href="https://lin.ee/eD4VtQv"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="เชื่อมต่อ LINE OA ทันที"
+              class="w-full sm:w-auto px-5 py-3 bg-[#06C755] hover:bg-[#05b34c] active:scale-[0.98] text-white font-display font-bold text-base rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 shrink-0"
+            >
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" />
+              </svg>
+              <span>ทัก LINE OA</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -467,23 +723,208 @@
       </p>
     </section>
 
+    <!-- ========================================================= -->
+    <!-- ส่วนที่ 4: ระบบหลังบ้าน Executive One-Page Dashboard -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="hidden fade-in space-y-5">
+      <!-- แถบเครื่องมือบนสุดของ Dashboard -->
+      <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-teal-100 print-card">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-display font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full mb-2">
+              <span>Executive One-Page Report</span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+              รายงานภาพรวมภาวะสุขภาพผู้ป่วยเบาหวาน (6 Pillars of Healthspan)
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">
+              แผนกอายุรกรรม โรงพยาบาลสมิติเวช ศรีราชา | อัปเดตล่าสุด: <span id="dash-updated-at">-</span>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select
+              id="dash-date-filter"
+              class="px-3.5 py-2.5 text-sm font-display font-medium bg-slate-50 border border-slate-300 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+            >
+              <option value="all">ข้อมูลทั้งหมด</option>
+              <option value="30">30 วันล่าสุด</option>
+              <option value="7">7 วันล่าสุด</option>
+            </select>
+
+            <button
+              id="btn-dash-refresh"
+              type="button"
+              class="px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-display font-semibold text-sm rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>รีเฟรช</span>
+            </button>
+
+            <button
+              id="btn-dash-print"
+              type="button"
+              class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-display font-semibold text-sm rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>พิมพ์ 1 หน้า (PDF)</span>
+            </button>
+
+            <button
+              id="btn-dash-back"
+              type="button"
+              class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-display font-medium text-sm rounded-xl transition-colors cursor-pointer"
+            >
+              กลับหน้าแบบประเมิน
+            </button>
+          </div>
+        </div>
+
+        <!-- แถบแจ้งสถานะการดึงข้อมูลจาก Google Sheets -->
+        <div id="dash-status-banner" class="hidden mt-4 px-4 py-2.5 rounded-xl text-sm font-display font-medium border no-print"></div>
+      </div>
+
+      <!-- KPI Cards 4 กล่องหลัก -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print-kpi-grid">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-teal-100 shadow-xs print-card">
+          <p class="text-xs sm:text-sm text-slate-500 font-display font-medium">จำนวนผู้ประเมินทั้งหมด</p>
+          <p id="kpi-total" class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+          <p class="text-xs text-teal-600 mt-1">ราย</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-teal-100 shadow-xs print-card">
+          <p class="text-xs sm:text-sm text-slate-500 font-display font-medium">คะแนน Healthspan เฉลี่ย</p>
+          <p id="kpi-avg" class="font-display text-2xl sm:text-3xl font-bold text-teal-600 mt-1">0.0</p>
+          <p class="text-xs text-slate-500 mt-1">จากคะแนนเต็ม 36</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-rose-200 shadow-xs print-card">
+          <p class="text-xs sm:text-sm text-rose-700 font-display font-medium">กลุ่มควรดูแลใกล้ชิด (&lt;18)</p>
+          <p id="kpi-highrisk" class="font-display text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</p>
+          <p id="kpi-highrisk-pct" class="text-xs text-rose-600 mt-1">0% ของทั้งหมด</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-indigo-200 shadow-xs print-card">
+          <p class="text-xs sm:text-sm text-indigo-700 font-display font-medium">เสี่ยง Diabetes Distress</p>
+          <p id="kpi-distress" class="font-display text-2xl sm:text-3xl font-bold text-indigo-600 mt-1">0</p>
+          <p id="kpi-distress-pct" class="text-xs text-indigo-600 mt-1">0% (ข้อ 11 = 0)</p>
+        </div>
+      </div>
+
+      <!-- แผงกราฟ 3 รูปแบบสำหรับนำเสนอผู้บริหาร (One-Page Grid) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 print-onepage-grid">
+        <!-- กราฟที่ 1: สัดส่วนระดับสุขภาพ (Doughnut) -->
+        <div class="bg-white rounded-3xl p-5 border border-teal-100 shadow-xs print-card flex flex-col">
+          <h3 class="font-display font-bold text-base text-slate-800 mb-1">สัดส่วนระดับภาวะสุขภาพ</h3>
+          <p class="text-xs text-slate-500 mb-3">แบ่งตามเกณฑ์คะแนนรวม 3 ระดับ</p>
+          <div class="relative flex-1 min-h-[240px]">
+            <canvas id="dashDoughnutChart"></canvas>
+          </div>
+        </div>
+
+        <!-- กราฟที่ 2: คะแนนเฉลี่ย 6 ด้าน (Radar) -->
+        <div class="bg-white rounded-3xl p-5 border border-teal-100 shadow-xs print-card flex flex-col">
+          <h3 class="font-display font-bold text-base text-slate-800 mb-1">สมดุลคะแนนเฉลี่ย 6 ด้าน</h3>
+          <p class="text-xs text-slate-500 mb-3">คะแนนเฉลี่ยรายด้าน (เต็ม 6 คะแนน)</p>
+          <div class="relative flex-1 min-h-[250px]">
+            <canvas id="dashRadarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- กราฟที่ 3: จัดอันดับจุดเสี่ยงรายด้าน (Horizontal Bar) -->
+        <div class="bg-white rounded-3xl p-5 border border-teal-100 shadow-xs print-card flex flex-col">
+          <h3 class="font-display font-bold text-base text-slate-800 mb-1">จุดเสี่ยงที่พบบ่อย (คะแนน &lt; 3)</h3>
+          <p class="text-xs text-slate-500 mb-3">จำนวนผู้ป่วยที่ต้องดูแลเร่งด่วนในแต่ละด้าน</p>
+          <div class="relative flex-1 min-h-[240px]">
+            <canvas id="dashBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางสรุปรายชื่อผู้ประเมินล่าสุด / กลุ่มควรดูแลใกล้ชิด -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-teal-100 shadow-xs print-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">รายการผู้ประเมินล่าสุดและกลุ่มติดตามใกล้ชิด</h3>
+            <p class="text-xs sm:text-sm text-slate-500">แสดงผลล่าสุด 10 รายการ (เน้นสีแดงสำหรับกลุ่มควรดูแลใกล้ชิด)</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-600 font-display bg-slate-50/80">
+                <th class="py-2.5 px-3 rounded-tl-xl">วัน-เวลา</th>
+                <th class="py-2.5 px-3">ชื่อผู้ประเมิน</th>
+                <th class="py-2.5 px-3 text-center">คะแนนรวม</th>
+                <th class="py-2.5 px-3">ระดับสุขภาพ</th>
+                <th class="py-2.5 px-3 rounded-tr-xl">จุดที่ควรดูแลก่อน</th>
+              </tr>
+            </thead>
+            <tbody id="dash-recent-table" class="divide-y divide-slate-100 text-slate-700">
+              <!-- เติมด้วย JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <!-- Modal กรอกรหัสผ่านสำหรับเข้าหน้าผู้บริหาร (PIN เริ่มต้น: 4101) -->
+  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-teal-100 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-lg text-slate-800">เข้าสู่ระบบรายงานผู้บริหาร</h3>
+        <button id="btn-close-pin-modal" type="button" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">
+        กรุณากรอกรหัสผ่านเจ้าหน้าที่เพื่อดูภาพรวมผลประเมิน <span class="text-teal-700 font-medium">(รหัสเริ่มต้น: 4101)</span>
+      </p>
+      <input
+        type="password"
+        id="admin-pin-input"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="กรอกรหัสผ่าน 4 หลัก"
+        class="w-full px-4 py-3 text-center text-xl tracking-widest font-display bg-slate-50 border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 mb-2"
+      />
+      <p id="admin-pin-error" class="hidden text-xs text-rose-600 font-medium text-center mb-3">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+      <button
+        id="btn-confirm-pin"
+        type="button"
+        class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-display font-semibold text-base rounded-2xl shadow-sm transition-colors cursor-pointer mt-2"
+      >
+        เปิดดู Executive Dashboard
+      </button>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
-    // ตั้งค่าการเชื่อมต่อ Google Sheets (เชื่อมต่อกับ Google Apps Script แล้ว)
+    // ตั้งค่าการเชื่อมต่อ Google Sheets และรหัสผ่านเจ้าหน้าที่
     // =========================================================================
     const GOOGLE_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyogO_bnTV-b_KgbnXFBMOeUmT_QqT9kX1GNZ5b3NZ-OLdzSZAMXxUE5fGFJH6auOFi/exec';
+    const ADMIN_PIN = '4101';
 
     // =========================================================================
-    // ข้อมูลชุดคำถาม 6 Pillars of Healthspan สำหรับผู้ป่วยเบาหวาน (18 ข้อ)
+    // ข้อมูลชุดคำถาม 6 Pillars of Healthspan (ปรับไอคอนให้ตรงกับแต่ละหัวข้อ)
     // =========================================================================
     const PILLARS = [
       {
         id: 1,
         shortLabel: 'โภชนาการ',
+        chartLabel: 'โภชนาการ',
         title: 'ด้านที่ 1: โภชนาการเพื่อคุมระดับน้ำตาล (Nutrition)',
-        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18" /></svg>`,
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16a8 8 0 01-16 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 11V7a3 3 0 016 0v4M12 4V2m-5 9c0-2 1.5-3.5 3-4m7 4c0-2-1.5-3.5-3-4M8 21h8" /></svg>`,
         questions: [
           {
             num: 1,
@@ -507,8 +948,9 @@
       {
         id: 2,
         shortLabel: 'การออกกำลังกาย',
+        chartLabel: ['การออก', 'กำลังกาย'],
         title: 'ด้านที่ 2: การขยับร่างกายและออกกำลังกาย (Physical Activity)',
-        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="15" cy="5" r="2" /><path stroke-linecap="round" stroke-linejoin="round" d="M7 10l4-2 3 2 4-2M11 8l-2 6-4 5m4-5l4 2 2 5" /></svg>`,
         questions: [
           {
             num: 4,
@@ -532,8 +974,9 @@
       {
         id: 3,
         shortLabel: 'การนอนหลับ',
+        chartLabel: 'การนอนหลับ',
         title: 'ด้านที่ 3: การนอนหลับที่มีคุณภาพ (Restorative Sleep)',
-        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>`,
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /><path stroke-linecap="round" stroke-linejoin="round" d="M16 5l.5 1.5L18 7l-1.5.5L16 9l-.5-1.5L14 7l1.5-.5L16 5z" /></svg>`,
         questions: [
           {
             num: 7,
@@ -557,8 +1000,9 @@
       {
         id: 4,
         shortLabel: 'จัดการความเครียด',
+        chartLabel: ['จัดการ', 'ความเครียด'],
         title: 'ด้านที่ 4: การจัดการความเครียดและใจที่สมดุล (Stress Management)',
-        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+        iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4c2.2 3.2 2.2 6.8 0 10-2.2-3.2-2.2-6.8 0-10z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 14c-3.8-.5-6.5-2.8-7-6.5 3.3.8 5.6 3 7 6.5z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 14c3.8-.5 6.5-2.8 7-6.5-3.3.8-5.6 3-7 6.5z" /><path stroke-linecap="round" stroke-linejoin="round" d="M5 18c2.2 1.2 4.5 1.8 7 1.8s4.8-.6 7-1.8" /></svg>`,
         questions: [
           {
             num: 10,
@@ -582,6 +1026,7 @@
       {
         id: 5,
         shortLabel: 'เลี่ยงพฤติกรรมเสี่ยง',
+        chartLabel: ['เลี่ยงพฤติกรรม', 'เสี่ยง'],
         title: 'ด้านที่ 5: การหลีกเลี่ยงสารเสพติดและพฤติกรรมเสี่ยง (Avoidance of Risky Substances)',
         iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>`,
         questions: [
@@ -607,6 +1052,7 @@
       {
         id: 6,
         shortLabel: 'ความสัมพันธ์',
+        chartLabel: 'ความสัมพันธ์',
         title: 'ด้านที่ 6: ความสัมพันธ์และการสนับสนุนทางสังคม (Social Connection)',
         iconSvg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>`,
         questions: [
@@ -666,13 +1112,19 @@
     let answers = new Array(18).fill(null);
     let patientName = '';
     let radarChartInstance = null;
+    let dashDoughnutInstance = null;
+    let dashRadarInstance = null;
+    let dashBarInstance = null;
+    let dashboardRecordsCache = [];
     let toastTimer = null;
     let hasSubmittedCurrentResult = false;
 
     // อ้างอิง DOM Elements
+    const mainContainer = document.getElementById('main-container');
     const viewWelcome = document.getElementById('view-welcome');
     const viewQuiz = document.getElementById('view-quiz');
     const viewResults = document.getElementById('view-results');
+    const viewDashboard = document.getElementById('view-dashboard');
     const headerStepBadge = document.getElementById('header-step-badge');
 
     const patientNameInput = document.getElementById('patient-name');
@@ -698,6 +1150,18 @@
     const btnCopy = document.getElementById('btn-copy');
     const btnRestart = document.getElementById('btn-restart');
 
+    // อ้างอิง DOM ของระบบผู้บริหาร (Executive Dashboard)
+    const btnOpenAdminModal = document.getElementById('btn-open-admin-modal');
+    const adminPinModal = document.getElementById('admin-pin-modal');
+    const btnClosePinModal = document.getElementById('btn-close-pin-modal');
+    const adminPinInput = document.getElementById('admin-pin-input');
+    const adminPinError = document.getElementById('admin-pin-error');
+    const btnConfirmPin = document.getElementById('btn-confirm-pin');
+    const dashDateFilter = document.getElementById('dash-date-filter');
+    const btnDashRefresh = document.getElementById('btn-dash-refresh');
+    const btnDashPrint = document.getElementById('btn-dash-print');
+    const btnDashBack = document.getElementById('btn-dash-back');
+
     // =========================================================================
     // ฟังก์ชันช่วยเหลือ (Helper Functions)
     // =========================================================================
@@ -721,16 +1185,30 @@
       viewWelcome.classList.add('hidden');
       viewQuiz.classList.add('hidden');
       viewResults.classList.add('hidden');
+      if (viewDashboard) viewDashboard.classList.add('hidden');
+
+      if (mainContainer) {
+        if (viewName === 'dashboard') {
+          mainContainer.classList.remove('max-w-3xl', 'lg:max-w-4xl');
+          mainContainer.classList.add('max-w-6xl');
+        } else {
+          mainContainer.classList.remove('max-w-6xl');
+          mainContainer.classList.add('max-w-3xl', 'lg:max-w-4xl');
+        }
+      }
 
       if (viewName === 'welcome') {
         viewWelcome.classList.remove('hidden');
-        headerStepBadge.classList.add('hidden');
+        if (headerStepBadge) headerStepBadge.classList.add('hidden');
       } else if (viewName === 'quiz') {
         viewQuiz.classList.remove('hidden');
-        headerStepBadge.classList.remove('hidden');
+        if (headerStepBadge) headerStepBadge.classList.remove('hidden');
       } else if (viewName === 'results') {
         viewResults.classList.remove('hidden');
-        headerStepBadge.classList.add('hidden');
+        if (headerStepBadge) headerStepBadge.classList.add('hidden');
+      } else if (viewName === 'dashboard' && viewDashboard) {
+        viewDashboard.classList.remove('hidden');
+        if (headerStepBadge) headerStepBadge.classList.add('hidden');
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -791,7 +1269,7 @@
       const stepNum = currentStep + 1;
       const percent = Math.round((stepNum / PILLARS.length) * 100);
 
-      headerStepBadge.textContent = `ด้านที่ ${stepNum} / ${PILLARS.length}`;
+      if (headerStepBadge) headerStepBadge.textContent = `ด้านที่ ${stepNum} / ${PILLARS.length}`;
       stepIndicatorText.textContent = `ด้านที่ ${stepNum} จาก ${PILLARS.length}`;
       stepPercentText.textContent = `${percent}%`;
       progressBarFill.style.width = `${percent}%`;
@@ -943,20 +1421,30 @@
       if (totalScore >= 28) {
         levelText = 'ดีมาก (Optimal)';
         levelBadge.textContent = `ระดับ: ${levelText}`;
-        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base bg-emerald-100 text-emerald-800 border border-emerald-200';
+        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-sm sm:text-base bg-emerald-100 text-emerald-800 border border-emerald-200';
         progressBar.className = 'h-full rounded-full transition-all duration-700 bg-gradient-to-r from-teal-500 to-emerald-500';
         adviceText.textContent = 'รักษาพฤติกรรมที่ดีต่อเนื่อง และตรวจติดตามตามนัดสม่ำเสมอ เพื่อคงระดับน้ำตาลและสุขภาพที่ดีในระยะยาว';
       } else if (totalScore >= 18) {
         levelText = 'ปานกลาง (Moderate)';
         levelBadge.textContent = `ระดับ: ${levelText}`;
-        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base bg-amber-100 text-amber-800 border border-amber-200';
+        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-sm sm:text-base bg-amber-100 text-amber-800 border border-amber-200';
         progressBar.className = 'h-full rounded-full transition-all duration-700 bg-gradient-to-r from-amber-400 to-amber-500';
         adviceText.textContent = 'เลือกปรับพฤติกรรม 1–2 ด้านที่ได้คะแนนน้อยที่สุดก่อน เพื่อไม่ให้รู้สึกหนักเกินไป และค่อยๆ พัฒนาต่อเนื่อง';
       } else {
         levelBadge.textContent = `ระดับ: ${levelText}`;
-        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-base bg-orange-100 text-orange-900 border border-orange-200';
+        levelBadge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-display font-semibold text-sm sm:text-base bg-orange-100 text-orange-900 border border-orange-200';
         progressBar.className = 'h-full rounded-full transition-all duration-700 bg-gradient-to-r from-orange-500 to-rose-500';
         adviceText.textContent = 'ควรปรึกษาแพทย์ พยาบาล หรือนักกำหนดอาหาร เพื่อวางแผนปรับพฤติกรรมและตรวจประเมินภาวะแทรกซ้อนร่วมด้วย';
+      }
+
+      // แสดงกล่องติดต่อเจ้าหน้าที่ทันทีหากอยู่ในกลุ่มควรดูแลใกล้ชิด (< 18 คะแนน)
+      const urgentCareBox = document.getElementById('urgent-care-box');
+      if (urgentCareBox) {
+        if (totalScore < 18) {
+          urgentCareBox.classList.remove('hidden');
+        } else {
+          urgentCareBox.classList.add('hidden');
+        }
       }
 
       // จุดที่แนะนำให้เริ่มดูแลก่อน (คะแนนรายด้าน < 3)
@@ -1049,7 +1537,7 @@
       showView('results');
       renderRadarChart(pillarScores);
 
-      // ส่งข้อมูลไปยัง Google Sheets อัตโนมัติ (หากตั้งค่า URL ไว้แล้ว)
+      // ส่งข้อมูลไปยัง Google Sheets อัตโนมัติ
       const payload = {
         patientName: patientName || 'ไม่ระบุชื่อ',
         totalScore: totalScore,
@@ -1068,7 +1556,7 @@
     }
 
     // =========================================================================
-    // ฟังก์ชันวาดกราฟเรดาร์ (Chart.js Radar Chart)
+    // ฟังก์ชันวาดกราฟเรดาร์ (Chart.js Radar Chart) ปรับให้สมดุล ตัวอักษรไม่ตกขอบ
     // =========================================================================
     function renderRadarChart(pillarScores) {
       try {
@@ -1080,7 +1568,8 @@
           radarChartInstance.destroy();
         }
 
-        const labels = PILLARS.map((p) => p.shortLabel);
+        const isMobile = window.innerWidth < 520;
+        const labels = PILLARS.map((p) => p.chartLabel);
 
         radarChartInstance = new Chart(ctx, {
           type: 'radar',
@@ -1097,14 +1586,22 @@
                 pointBackgroundColor: '#059669',
                 pointBorderColor: '#ffffff',
                 pointBorderWidth: 2,
-                pointRadius: 5,
+                pointRadius: isMobile ? 4 : 5,
                 pointHoverRadius: 7
               }
             ]
           },
           options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
+            layout: {
+              padding: {
+                top: 10,
+                bottom: 10,
+                left: isMobile ? 16 : 28,
+                right: isMobile ? 16 : 28
+              }
+            },
             scales: {
               r: {
                 min: 0,
@@ -1113,14 +1610,18 @@
                   stepSize: 1,
                   backdropColor: 'rgba(255, 255, 255, 0.85)',
                   color: '#64748b',
-                  font: { family: 'Prompt', size: 11 }
+                  font: { family: 'Prompt', size: isMobile ? 10 : 11 }
                 },
                 grid: { color: '#e2e8f0' },
                 angleLines: { color: '#cbd5e1' },
                 pointLabels: {
                   color: '#1e293b',
-                  font: { family: 'Prompt', size: 13, weight: '600' },
-                  padding: 8
+                  font: {
+                    family: 'Prompt',
+                    size: isMobile ? 11.5 : 13.5,
+                    weight: '600'
+                  },
+                  padding: isMobile ? 6 : 10
                 }
               }
             },
@@ -1133,6 +1634,10 @@
                 padding: 10,
                 cornerRadius: 10,
                 callbacks: {
+                  title: (items) => {
+                    const idx = items[0].dataIndex;
+                    return PILLARS[idx] ? PILLARS[idx].shortLabel : '';
+                  },
                   label: (context) => ` ได้คะแนน: ${context.raw} / 6 คะแนน`
                 }
               }
@@ -1141,6 +1646,289 @@
         });
       } catch (err) {
         console.error('Radar chart render error:', err);
+      }
+    }
+
+    // =========================================================================
+    // ระบบหลังบ้าน: Executive One-Page Dashboard
+    // =========================================================================
+    function getSampleDashboardData() {
+      const today = new Date();
+      const fmt = (daysAgo) => {
+        const d = new Date(today.getTime() - daysAgo * 86400000);
+        return d.toISOString().slice(0, 10) + ' 09:30:00';
+      };
+      return [
+        { timestamp: fmt(1), patientName: 'ตัวอย่างข้อมูล 1', totalScore: 31, level: 'ดีมาก (Optimal)', pillar1: 5, pillar2: 5, pillar3: 5, pillar4: 5, pillar5: 6, pillar6: 5, lowPillars: '-', diabetesDistress: 'ปกติ' },
+        { timestamp: fmt(2), patientName: 'ตัวอย่างข้อมูล 2', totalScore: 22, level: 'ปานกลาง (Moderate)', pillar1: 4, pillar2: 2, pillar3: 4, pillar4: 4, pillar5: 5, pillar6: 3, lowPillars: 'การออกกำลังกาย', diabetesDistress: 'ปกติ' },
+        { timestamp: fmt(3), patientName: 'ตัวอย่างข้อมูล 3', totalScore: 14, level: 'ควรได้รับการดูแลใกล้ชิด (Needs Support)', pillar1: 2, pillar2: 1, pillar3: 2, pillar4: 2, pillar5: 4, pillar6: 3, lowPillars: 'โภชนาการ, การออกกำลังกาย, การนอนหลับ, จัดการความเครียด', diabetesDistress: 'เสี่ยง (ข้อ 11 = 0)' },
+        { timestamp: fmt(5), patientName: 'ตัวอย่างข้อมูล 4', totalScore: 25, level: 'ปานกลาง (Moderate)', pillar1: 4, pillar2: 3, pillar3: 5, pillar4: 4, pillar5: 5, pillar6: 4, lowPillars: '-', diabetesDistress: 'ปกติ' },
+        { timestamp: fmt(8), patientName: 'ตัวอย่างข้อมูล 5', totalScore: 16, level: 'ควรได้รับการดูแลใกล้ชิด (Needs Support)', pillar1: 2, pillar2: 2, pillar3: 3, pillar4: 2, pillar5: 4, pillar6: 3, lowPillars: 'โภชนาการ, การออกกำลังกาย, จัดการความเครียด', diabetesDistress: 'เสี่ยง (ข้อ 11 = 0)' },
+        { timestamp: fmt(12), patientName: 'ตัวอย่างข้อมูล 6', totalScore: 29, level: 'ดีมาก (Optimal)', pillar1: 5, pillar2: 4, pillar3: 5, pillar4: 5, pillar5: 6, pillar6: 4, lowPillars: '-', diabetesDistress: 'ปกติ' }
+      ];
+    }
+
+    async function loadDashboardData() {
+      const banner = document.getElementById('dash-status-banner');
+      if (banner) {
+        banner.className = 'mt-4 px-4 py-2.5 rounded-xl text-sm font-display font-medium border bg-teal-50 border-teal-200 text-teal-800 no-print';
+        banner.textContent = 'กำลังดึงข้อมูลล่าสุดจาก Google Sheets...';
+      }
+
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_WEB_APP_URL}?action=getDashboardData`);
+        const json = await res.json();
+
+        if (json && json.status === 'success' && Array.isArray(json.data)) {
+          dashboardRecordsCache = json.data;
+          if (dashboardRecordsCache.length === 0) {
+            if (banner) {
+              banner.className = 'mt-4 px-4 py-2.5 rounded-xl text-sm font-display font-medium border bg-amber-50 border-amber-200 text-amber-900 no-print';
+              banner.textContent = 'ยังไม่มีข้อมูลจริงใน Google Sheets ขณะนี้กำลังแสดง "ข้อมูลตัวอย่าง" เพื่อให้เห็นรูปแบบรายงานผู้บริหาร';
+            }
+            dashboardRecordsCache = getSampleDashboardData();
+          } else if (banner) {
+            banner.className = 'mt-4 px-4 py-2.5 rounded-xl text-sm font-display font-medium border bg-emerald-50 border-emerald-200 text-emerald-800 no-print';
+            banner.textContent = `เชื่อมต่อข้อมูลจริงจาก Google Sheets สำเร็จ (${dashboardRecordsCache.length} รายการ)`;
+          }
+        } else {
+          throw new Error('ยังไม่พบฟังก์ชัน getDashboardData ใน Apps Script');
+        }
+      } catch (err) {
+        console.warn('Dashboard fetch fallback to sample data:', err);
+        dashboardRecordsCache = getSampleDashboardData();
+        if (banner) {
+          banner.className = 'mt-4 px-4 py-2.5 rounded-xl text-sm font-display font-medium border bg-amber-50 border-amber-200 text-amber-900 no-print';
+          banner.textContent = 'กำลังแสดงข้อมูลตัวอย่าง (กรุณาอัปเดตโค้ด Code.gs และกด Deploy เวอร์ชันใหม่ใน Google Sheets เพื่อดึงข้อมูลจริง)';
+        }
+      }
+
+      const nowStr = new Date().toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const updatedEl = document.getElementById('dash-updated-at');
+      if (updatedEl) updatedEl.textContent = `${nowStr} น.`;
+
+      renderExecutiveDashboard();
+    }
+
+    function renderExecutiveDashboard() {
+      const filterVal = dashDateFilter ? dashDateFilter.value : 'all';
+      const now = new Date();
+
+      const filtered = dashboardRecordsCache.filter((rec) => {
+        if (filterVal === 'all') return true;
+        const days = parseInt(filterVal, 10);
+        const recDate = new Date(String(rec.timestamp).replace(' ', 'T'));
+        if (isNaN(recDate.getTime())) return true;
+        const diffDays = (now.getTime() - recDate.getTime()) / 86400000;
+        return diffDays <= days;
+      });
+
+      const total = filtered.length;
+      const avgScore = total > 0
+        ? (filtered.reduce((s, r) => s + (Number(r.totalScore) || 0), 0) / total).toFixed(1)
+        : '0.0';
+
+      let optimalCount = 0;
+      let moderateCount = 0;
+      let highRiskCount = 0;
+      let distressCount = 0;
+
+      const pillarSums = [0, 0, 0, 0, 0, 0];
+      const pillarLowCounts = [0, 0, 0, 0, 0, 0];
+
+      filtered.forEach((r) => {
+        const sc = Number(r.totalScore) || 0;
+        if (sc >= 28) optimalCount++;
+        else if (sc >= 18) moderateCount++;
+        else highRiskCount++;
+
+        if (String(r.diabetesDistress || '').includes('เสี่ยง')) {
+          distressCount++;
+        }
+
+        const pVals = [
+          Number(r.pillar1) || 0,
+          Number(r.pillar2) || 0,
+          Number(r.pillar3) || 0,
+          Number(r.pillar4) || 0,
+          Number(r.pillar5) || 0,
+          Number(r.pillar6) || 0
+        ];
+        pVals.forEach((v, i) => {
+          pillarSums[i] += v;
+          if (v < 3) pillarLowCounts[i]++;
+        });
+      });
+
+      const pillarAvgs = pillarSums.map((sum) => (total > 0 ? Number((sum / total).toFixed(2)) : 0));
+      const highRiskPct = total > 0 ? Math.round((highRiskCount / total) * 100) : 0;
+      const distressPct = total > 0 ? Math.round((distressCount / total) * 100) : 0;
+
+      document.getElementById('kpi-total').textContent = total.toLocaleString('th-TH');
+      document.getElementById('kpi-avg').textContent = avgScore;
+      document.getElementById('kpi-highrisk').textContent = highRiskCount.toLocaleString('th-TH');
+      document.getElementById('kpi-highrisk-pct').textContent = `${highRiskPct}% ของทั้งหมด`;
+      document.getElementById('kpi-distress').textContent = distressCount.toLocaleString('th-TH');
+      document.getElementById('kpi-distress-pct').textContent = `${distressPct}% (ข้อ 11 = 0)`;
+
+      renderDashboardCharts(
+        [optimalCount, moderateCount, highRiskCount],
+        pillarAvgs,
+        pillarLowCounts
+      );
+
+      const tbody = document.getElementById('dash-recent-table');
+      if (tbody) {
+        const recent = [...filtered].reverse().slice(0, 10);
+        if (recent.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ไม่พบข้อมูลในช่วงเวลาที่เลือก</td></tr>`;
+        } else {
+          tbody.innerHTML = recent
+            .map((r) => {
+              const sc = Number(r.totalScore) || 0;
+              let badgeClass = 'bg-rose-100 text-rose-800';
+              let rowClass = 'bg-rose-50/40';
+              if (sc >= 28) {
+                badgeClass = 'bg-emerald-100 text-emerald-800';
+                rowClass = '';
+              } else if (sc >= 18) {
+                badgeClass = 'bg-amber-100 text-amber-800';
+                rowClass = '';
+              }
+
+              return `
+                <tr class="${rowClass}">
+                  <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-500">${r.timestamp || '-'}</td>
+                  <td class="py-2.5 px-3 font-medium text-slate-800">${r.patientName || 'ไม่ระบุชื่อ'}</td>
+                  <td class="py-2.5 px-3 text-center font-display font-bold text-slate-800">${sc}/36</td>
+                  <td class="py-2.5 px-3">
+                    <span class="inline-block text-xs font-display font-semibold px-2.5 py-1 rounded-full ${badgeClass}">
+                      ${r.level || '-'}
+                    </span>
+                  </td>
+                  <td class="py-2.5 px-3 text-xs sm:text-sm text-slate-600">${r.lowPillars || '-'}</td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+      }
+    }
+
+    function renderDashboardCharts(levelCounts, pillarAvgs, pillarLowCounts) {
+      if (typeof Chart === 'undefined') return;
+
+      // 1. Doughnut Chart: สัดส่วนระดับสุขภาพ
+      const c1 = document.getElementById('dashDoughnutChart');
+      if (c1) {
+        if (dashDoughnutInstance) dashDoughnutInstance.destroy();
+        dashDoughnutInstance = new Chart(c1.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: ['ดีมาก (28–36)', 'ปานกลาง (18–27)', 'ควรดูแลใกล้ชิด (0–17)'],
+            datasets: [
+              {
+                data: levelCounts,
+                backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+                borderColor: '#ffffff',
+                borderWidth: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { font: { family: 'Prompt', size: 11 }, padding: 12, usePointStyle: true }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Radar Chart: คะแนนเฉลี่ย 6 ด้าน
+      const c2 = document.getElementById('dashRadarChart');
+      if (c2) {
+        if (dashRadarInstance) dashRadarInstance.destroy();
+        dashRadarInstance = new Chart(c2.getContext('2d'), {
+          type: 'radar',
+          data: {
+            labels: PILLARS.map((p) => p.chartLabel),
+            datasets: [
+              {
+                label: 'คะแนนเฉลี่ย',
+                data: pillarAvgs,
+                fill: true,
+                backgroundColor: 'rgba(13, 148, 136, 0.22)',
+                borderColor: '#0d9488',
+                borderWidth: 2,
+                pointBackgroundColor: '#059669',
+                pointRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 6, bottom: 6, left: 16, right: 16 } },
+            scales: {
+              r: {
+                min: 0,
+                max: 6,
+                ticks: { stepSize: 2, font: { family: 'Prompt', size: 10 }, backdropColor: 'transparent' },
+                pointLabels: { color: '#1e293b', font: { family: 'Prompt', size: 11, weight: '600' }, padding: 6 }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 3. Horizontal Bar Chart: จุดเสี่ยงที่พบบ่อย (<3)
+      const c3 = document.getElementById('dashBarChart');
+      if (c3) {
+        if (dashBarInstance) dashBarInstance.destroy();
+        dashBarInstance = new Chart(c3.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: PILLARS.map((p) => p.shortLabel),
+            datasets: [
+              {
+                label: 'จำนวนผู้ป่วย (ราย)',
+                data: pillarLowCounts,
+                backgroundColor: '#fb923c',
+                borderRadius: 8,
+                barThickness: 18
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: { precision: 0, font: { family: 'Prompt', size: 11 } },
+                grid: { color: '#f1f5f9' }
+              },
+              y: {
+                ticks: { color: '#334155', font: { family: 'Prompt', size: 11, weight: '500' } },
+                grid: { display: false }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
       }
     }
 
@@ -1173,6 +1961,9 @@
       }
       if (answers[10] === 0) {
         lines.push('หมายเหตุ: มีความรู้สึกเหนื่อยล้าจากการดูแลโรคเบาหวาน (ข้อ 11 = 0) แนะนำพูดคุยกับแพทย์/พยาบาลเพิ่มเติม');
+      }
+      if (totalScore < 18) {
+        lines.push('ติดต่อเจ้าหน้าที่ด่วน: โทร 033-320-123 | LINE: https://lin.ee/eD4VtQv');
       }
       lines.push('สอบถามข้อมูลเพิ่มเติม แผนกอายุรกรรม โรงพยาบาลสมิติเวช ศรีราชา โทรศัพท์ 038-320300 ต่อ 4101-2');
 
@@ -1255,6 +2046,56 @@
         showView('welcome');
       });
     }
+
+    // =========================================================================
+    // Event Listeners สำหรับระบบผู้บริหาร (Executive Dashboard)
+    // =========================================================================
+    function openAdminModal() {
+      if (!adminPinModal) return;
+      adminPinInput.value = '';
+      adminPinError.classList.add('hidden');
+      adminPinModal.classList.remove('hidden');
+      adminPinModal.classList.add('flex');
+      setTimeout(() => adminPinInput.focus(), 100);
+    }
+
+    function closeAdminModal() {
+      if (!adminPinModal) return;
+      adminPinModal.classList.add('hidden');
+      adminPinModal.classList.remove('flex');
+    }
+
+    function verifyAdminPin() {
+      if (adminPinInput.value.trim() === ADMIN_PIN) {
+        closeAdminModal();
+        showView('dashboard');
+        loadDashboardData();
+      } else {
+        adminPinError.classList.remove('hidden');
+      }
+    }
+
+    if (btnOpenAdminModal) btnOpenAdminModal.addEventListener('click', openAdminModal);
+    if (btnClosePinModal) btnClosePinModal.addEventListener('click', closeAdminModal);
+    if (btnConfirmPin) btnConfirmPin.addEventListener('click', verifyAdminPin);
+    if (adminPinInput) {
+      adminPinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyAdminPin();
+      });
+    }
+    if (dashDateFilter) dashDateFilter.addEventListener('change', renderExecutiveDashboard);
+    if (btnDashRefresh) btnDashRefresh.addEventListener('click', loadDashboardData);
+    if (btnDashPrint) btnDashPrint.addEventListener('click', () => window.print());
+    if (btnDashBack) btnDashBack.addEventListener('click', () => showView('welcome'));
+
+    // รองรับการเปิดหน้า Executive Dashboard โดยตรงผ่านลิงก์ ?mode=dashboard
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'dashboard') {
+        showView('dashboard');
+        loadDashboardData();
+      }
+    });
   </script>
 </body>
 </html>
