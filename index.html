@@ -199,26 +199,35 @@
     </div>
   </header>
 
-  <!-- พื้นที่เนื้อหาหลัก (ปรับขยายอัตโนมัติเมื่อเปิดหน้า Dashboard) -->
-  <main id="main-container" class="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 print-container transition-all">
+  <!-- พื้นที่เนื้อหาหลัก -->
+  <main id="main-container" class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-8 print-container transition-all">
 
     <!-- ========================================================= -->
     <!-- ส่วนที่ 1: หน้าต้อนรับ (Welcome Screen) -->
     <!-- ========================================================= -->
     <section id="view-welcome" class="fade-in space-y-5">
       <div class="bg-white rounded-3xl shadow-sm border border-teal-100/80 overflow-hidden">
-
-        <!-- โลโก้โรงพยาบาลสมิติเวช ศรีราชา (เฉพาะหน้าแรก ใช้ภาพต้นฉบับโดยไม่เปลี่ยนแปลงรูปภาพและชื่อ) -->
-        <div class="bg-white px-5 sm:px-8 pt-5 pb-4 flex flex-col items-center justify-center border-b border-teal-50">
-          <img
-            id="hospital-logo-img"
-            src="logo-collab-sriracha.png"
-            alt="สมิติเวช SAMITIVEJ ศรีราชา SRIRACHA"
-            class="h-14 sm:h-16 md:h-20 w-auto max-w-full object-contain"
-            onerror="if(!this.dataset.triedAlt){this.dataset.triedAlt='1';this.src='logo-collab-sriracha_2.png';}else{this.classList.add('hidden');document.getElementById('hospital-logo-missing').classList.remove('hidden');}"
-          />
-          <div id="hospital-logo-missing" class="hidden text-center text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl px-4 py-2.5">
-            กรุณาอัปโหลดไฟล์โลโก้ต้นฉบับชื่อ <strong>logo-collab-sriracha.png</strong> ไว้ในโฟลเดอร์เดียวกับ <strong>index.html</strong>
+        <!-- โลโก้โรงพยาบาลสมิติเวช ศรีราชา (เฉพาะหน้าแรก: โลโก้อยู่ด้านซ้าย ชื่อแผนกอยู่ด้านขวา) -->
+        <div class="bg-white px-5 sm:px-8 pt-5 pb-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-b border-teal-50">
+          <div class="flex items-center justify-center sm:justify-start shrink-0">
+            <img
+              id="hospital-logo-img"
+              src="logo-collab-sriracha.png"
+              alt="สมิติเวช SAMITIVEJ ศรีราชา SRIRACHA"
+              class="h-14 sm:h-16 w-auto max-w-full object-contain"
+              onerror="if(!this.dataset.triedAlt){this.dataset.triedAlt='1';this.src='logo-collab-sriracha_2.png';}else{this.classList.add('hidden');document.getElementById('hospital-logo-missing').classList.remove('hidden');}"
+            />
+            <div id="hospital-logo-missing" class="hidden text-center text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl px-4 py-2.5">
+              กรุณาอัปโหลดไฟล์โลโก้ต้นฉบับชื่อ <strong>logo-collab-sriracha.png</strong> ไว้ในโฟลเดอร์เดียวกับ <strong>index.html</strong>
+            </div>
+          </div>
+          <div class="text-center sm:text-right">
+            <p class="font-display font-bold text-teal-800 text-base sm:text-lg leading-tight">
+              แผนกอายุรกรรม
+            </p>
+            <p class="font-display font-medium text-slate-600 text-xs sm:text-sm mt-0.5">
+              โรงพยาบาลสมิติเวช ศรีราชา
+            </p>
           </div>
         </div>
 
@@ -1812,6 +1821,60 @@
       return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
+    // คืนค่าวันที่ปัจจุบันตามเวลาเครื่อง (YYYY-MM-DD) แทนการใช้ UTC
+    function getLocalIsoDate(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // แปลงข้อความวัน-เวลาจาก Google Sheets ทุกรูปแบบ (YYYY-MM-DD, DD/MM/YYYY, พ.ศ., ISO) เป็น YYYY-MM-DD (ค.ศ.)
+    function extractLocalIsoDate(tsStr) {
+      if (!tsStr) return '';
+      const s = String(tsStr).trim().replace(/^'/, '');
+      const pad = (n) => String(n).padStart(2, '0');
+      const normYear = (y) => (y > 2400 ? y - 543 : y);
+
+      // รูปแบบ ISO ที่มีเวลา/โซนเวลา เช่น 2026-12-11T10:00:00.000Z
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+          return `${normYear(parsed.getFullYear())}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}`;
+        }
+      }
+
+      // รูปแบบ YYYY-MM-DD หรือ YYYY/MM/DD
+      const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (ymd) {
+        return `${normYear(Number(ymd[1]))}-${pad(Number(ymd[2]))}-${pad(Number(ymd[3]))}`;
+      }
+
+      // รูปแบบ DD/MM/YYYY หรือ DD-MM-YYYY (รองรับกรณี MM/DD/YYYY อัตโนมัติ)
+      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (dmy) {
+        let p1 = Number(dmy[1]);
+        let p2 = Number(dmy[2]);
+        const y = normYear(Number(dmy[3]));
+        let day = p1;
+        let month = p2;
+        if (p2 > 12 && p1 <= 12) {
+          month = p1;
+          day = p2;
+        }
+        return `${y}-${pad(month)}-${pad(day)}`;
+      }
+
+      // กรณีรูปแบบอื่นๆ ให้ลองแปลงด้วย Date มาตรฐาน
+      const fallback = new Date(s);
+      if (!isNaN(fallback.getTime())) {
+        return `${normYear(fallback.getFullYear())}-${pad(fallback.getMonth() + 1)}-${pad(fallback.getDate())}`;
+      }
+      return '';
+    }
+
     function updateDateFilterVisibility() {
       const mode = dashDateFilter ? dashDateFilter.value : 'all';
       if (dashSingleDateWrap) {
@@ -1819,7 +1882,7 @@
           dashSingleDateWrap.classList.remove('hidden');
           dashSingleDateWrap.classList.add('flex');
           if (dashDateSingle && !dashDateSingle.value) {
-            dashDateSingle.value = new Date().toISOString().slice(0, 10);
+            dashDateSingle.value = getLocalIsoDate(0);
           }
         } else {
           dashSingleDateWrap.classList.add('hidden');
@@ -1831,11 +1894,10 @@
           dashRangeDateWrap.classList.remove('hidden');
           dashRangeDateWrap.classList.add('flex');
           if (dashDateStart && !dashDateStart.value) {
-            const d30 = new Date(Date.now() - 30 * 86400000);
-            dashDateStart.value = d30.toISOString().slice(0, 10);
+            dashDateStart.value = getLocalIsoDate(-30);
           }
           if (dashDateEnd && !dashDateEnd.value) {
-            dashDateEnd.value = new Date().toISOString().slice(0, 10);
+            dashDateEnd.value = getLocalIsoDate(0);
           }
         } else {
           dashRangeDateWrap.classList.add('hidden');
@@ -1846,8 +1908,14 @@
 
     function renderExecutiveDashboard() {
       const filterVal = dashDateFilter ? dashDateFilter.value : 'all';
-      const now = new Date();
       const summaryEl = document.getElementById('dash-filter-summary');
+
+      let startDateVal = dashDateStart ? dashDateStart.value : '';
+      let endDateVal = dashDateEnd ? dashDateEnd.value : '';
+      // กรณีเลือกวันเริ่มต้นมากกว่าวันสิ้นสุด ให้สลับอัตโนมัติเพื่อไม่ให้ข้อมูลหาย
+      if (startDateVal && endDateVal && startDateVal > endDateVal) {
+        [startDateVal, endDateVal] = [endDateVal, startDateVal];
+      }
 
       let filterSummaryText = 'ข้อมูลทั้งหมด';
       if (filterVal === '30') filterSummaryText = '30 วันล่าสุด';
@@ -1856,19 +1924,18 @@
         const sVal = dashDateSingle ? dashDateSingle.value : '';
         filterSummaryText = sVal ? `วันที่ ${formatThaiShortDate(sVal)}` : 'กรุณาเลือกวันที่';
       } else if (filterVal === 'range') {
-        const stVal = dashDateStart ? dashDateStart.value : '';
-        const enVal = dashDateEnd ? dashDateEnd.value : '';
-        if (stVal && enVal) filterSummaryText = `${formatThaiShortDate(stVal)} – ${formatThaiShortDate(enVal)}`;
-        else if (stVal) filterSummaryText = `ตั้งแต่ ${formatThaiShortDate(stVal)}`;
-        else if (enVal) filterSummaryText = `ถึง ${formatThaiShortDate(enVal)}`;
+        if (startDateVal && endDateVal) filterSummaryText = `${formatThaiShortDate(startDateVal)} – ${formatThaiShortDate(endDateVal)}`;
+        else if (startDateVal) filterSummaryText = `ตั้งแต่ ${formatThaiShortDate(startDateVal)}`;
+        else if (endDateVal) filterSummaryText = `ถึง ${formatThaiShortDate(endDateVal)}`;
         else filterSummaryText = 'เลือกช่วงวันที่';
       }
       if (summaryEl) summaryEl.textContent = filterSummaryText;
 
+      const todayIso = getLocalIsoDate(0);
       const filtered = dashboardRecordsCache.filter((rec) => {
         if (filterVal === 'all') return true;
-        const tsStr = String(rec.timestamp || '').trim();
-        const recDateOnly = tsStr.slice(0, 10);
+        const recDateOnly = extractLocalIsoDate(rec.timestamp);
+        if (!recDateOnly) return false;
 
         if (filterVal === 'single') {
           const targetDate = dashDateSingle ? dashDateSingle.value : '';
@@ -1877,42 +1944,40 @@
         }
 
         if (filterVal === 'range') {
-          const startDate = dashDateStart ? dashDateStart.value : '';
-          const endDate = dashDateEnd ? dashDateEnd.value : '';
-          if (startDate && recDateOnly < startDate) return false;
-          if (endDate && recDateOnly > endDate) return false;
+          if (startDateVal && recDateOnly < startDateVal) return false;
+          if (endDateVal && recDateOnly > endDateVal) return false;
           return true;
         }
 
         const days = parseInt(filterVal, 10);
-        const recDate = new Date(tsStr.replace(' ', 'T'));
-        if (isNaN(recDate.getTime())) return true;
-        const diffDays = (now.getTime() - recDate.getTime()) / 86400000;
-        return diffDays <= days;
+        const cutoffIso = getLocalIsoDate(-days);
+        return recDateOnly >= cutoffIso && recDateOnly <= todayIso;
       });
 
       const total = filtered.length;
-      let sumScore = 0;
-      let countOptimal = 0;
-      let countModerate = 0;
-      let countNeedsSupport = 0;
-      let countDistress = 0;
+      const avgScore = total > 0
+        ? (filtered.reduce((sum, r) => sum + (Number(r.totalScore) || 0), 0) / total).toFixed(1)
+        : '0.0';
+
+      let optimalCount = 0;
+      let moderateCount = 0;
+      let highRiskCount = 0;
+      let distressCount = 0;
 
       const pillarSums = [0, 0, 0, 0, 0, 0];
       const pillarLowCounts = [0, 0, 0, 0, 0, 0];
 
       filtered.forEach((r) => {
         const sc = Number(r.totalScore) || 0;
-        sumScore += sc;
-        if (sc >= 28) countOptimal++;
-        else if (sc >= 18) countModerate++;
-        else countNeedsSupport++;
+        if (sc >= 28) optimalCount++;
+        else if (sc >= 18) moderateCount++;
+        else highRiskCount++;
 
         if (String(r.diabetesDistress || '').includes('เสี่ยง')) {
-          countDistress++;
+          distressCount++;
         }
 
-        const pVals = [
+        const pScores = [
           Number(r.pillar1) || 0,
           Number(r.pillar2) || 0,
           Number(r.pillar3) || 0,
@@ -1920,53 +1985,60 @@
           Number(r.pillar5) || 0,
           Number(r.pillar6) || 0
         ];
-        pVals.forEach((val, idx) => {
-          pillarSums[idx] += val;
-          if (val < 3) pillarLowCounts[idx]++;
+
+        pScores.forEach((ps, idx) => {
+          pillarSums[idx] += ps;
+          if (ps < 3) pillarLowCounts[idx]++;
         });
       });
 
-      const avgScore = total > 0 ? (sumScore / total).toFixed(1) : '0.0';
-      const highRiskPct = total > 0 ? Math.round((countNeedsSupport / total) * 100) : 0;
-      const distressPct = total > 0 ? Math.round((countDistress / total) * 100) : 0;
       const pillarAvgs = pillarSums.map((s) => (total > 0 ? Number((s / total).toFixed(2)) : 0));
+      const highRiskPct = total > 0 ? Math.round((highRiskCount / total) * 100) : 0;
+      const distressPct = total > 0 ? Math.round((distressCount / total) * 100) : 0;
 
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-avg').textContent = avgScore;
-      document.getElementById('kpi-highrisk').textContent = countNeedsSupport;
-      document.getElementById('kpi-highrisk-pct').textContent = `${highRiskPct}% ของทั้งหมด`;
-      document.getElementById('kpi-distress').textContent = countDistress;
-      document.getElementById('kpi-distress-pct').textContent = `${distressPct}% (ข้อ 11 = 0)`;
+      // อัปเดตตัวเลข KPI 4 กล่อง
+      const kpiTotal = document.getElementById('kpi-total');
+      const kpiAvg = document.getElementById('kpi-avg');
+      const kpiHighRisk = document.getElementById('kpi-highrisk');
+      const kpiHighRiskPct = document.getElementById('kpi-highrisk-pct');
+      const kpiDistress = document.getElementById('kpi-distress');
+      const kpiDistressPct = document.getElementById('kpi-distress-pct');
 
-      // 1. Doughnut Chart: สัดส่วนระดับสุขภาพ
-      const doughCanvas = document.getElementById('dashDoughnutChart');
-      if (doughCanvas) {
+      if (kpiTotal) kpiTotal.textContent = total;
+      if (kpiAvg) kpiAvg.textContent = avgScore;
+      if (kpiHighRisk) kpiHighRisk.textContent = highRiskCount;
+      if (kpiHighRiskPct) kpiHighRiskPct.textContent = `${highRiskPct}% ของทั้งหมด`;
+      if (kpiDistress) kpiDistress.textContent = distressCount;
+      if (kpiDistressPct) kpiDistressPct.textContent = `${distressPct}% (ข้อ 11 = 0)`;
+
+      // วาดกราฟที่ 1: สัดส่วนระดับภาวะสุขภาพ (Doughnut)
+      const doughnutCanvas = document.getElementById('dashDoughnutChart');
+      if (doughnutCanvas) {
         if (dashDoughnutInstance) dashDoughnutInstance.destroy();
-        dashDoughnutInstance = new Chart(doughCanvas.getContext('2d'), {
+        dashDoughnutInstance = new Chart(doughnutCanvas.getContext('2d'), {
           type: 'doughnut',
           data: {
             labels: ['ดีมาก (28–36)', 'ปานกลาง (18–27)', 'ควรดูแลใกล้ชิด (<18)'],
-            datasets: [
-              {
-                data: [countOptimal, countModerate, countNeedsSupport],
-                backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
-                borderColor: '#ffffff',
-                borderWidth: 2
-              }
-            ]
+            datasets: [{
+              data: [optimalCount, moderateCount, highRiskCount],
+              backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+              borderColor: '#ffffff',
+              borderWidth: 3,
+              hoverOffset: 6
+            }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '60%',
+            cutout: '62%',
             plugins: {
               legend: {
                 position: 'bottom',
                 labels: {
-                  font: { family: 'Prompt', size: 11 },
+                  font: { family: 'Prompt', size: 11.5 },
                   color: '#334155',
                   padding: 12,
-                  boxWidth: 12
+                  usePointStyle: true
                 }
               }
             }
@@ -1974,7 +2046,7 @@
         });
       }
 
-      // 2. Radar Chart: คะแนนเฉลี่ย 6 ด้าน
+      // วาดกราฟที่ 2: คะแนนเฉลี่ย 6 ด้าน (Radar)
       const dashRadarCanvas = document.getElementById('dashRadarChart');
       if (dashRadarCanvas) {
         if (dashRadarInstance) dashRadarInstance.destroy();
@@ -1982,29 +2054,38 @@
           type: 'radar',
           data: {
             labels: PILLARS.map((p) => p.radarLabel),
-            datasets: [
-              {
-                label: 'คะแนนเฉลี่ย',
-                data: pillarAvgs,
-                fill: true,
-                backgroundColor: 'rgba(13, 148, 136, 0.22)',
-                borderColor: '#0d9488',
-                borderWidth: 2,
-                pointBackgroundColor: '#0f766e',
-                pointRadius: 3.5
-              }
-            ]
+            datasets: [{
+              label: 'คะแนนเฉลี่ย (เต็ม 6)',
+              data: pillarAvgs,
+              fill: true,
+              backgroundColor: 'rgba(13, 148, 136, 0.22)',
+              borderColor: '#0d9488',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#0f766e',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 4
+            }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: 8 },
+            layout: { padding: { top: 8, bottom: 8, left: 10, right: 10 } },
             scales: {
               r: {
                 min: 0,
                 max: 6,
-                ticks: { stepSize: 2, font: { family: 'Prompt', size: 10 }, backdropColor: 'transparent' },
-                pointLabels: { font: { family: 'Prompt', size: 10.5, weight: '600' }, color: '#1e293b', padding: 4 }
+                ticks: {
+                  stepSize: 2,
+                  backdropColor: 'rgba(255,255,255,0.85)',
+                  color: '#64748b',
+                  font: { family: 'Prompt', size: 10 }
+                },
+                pointLabels: {
+                  color: '#1e293b',
+                  font: { family: 'Prompt', size: 11, weight: '600' },
+                  padding: 6
+                }
               }
             },
             plugins: {
@@ -2014,23 +2095,21 @@
         });
       }
 
-      // 3. Horizontal Bar Chart: จุดเสี่ยงรายด้าน (<3)
-      const barCanvas = document.getElementById('dashBarChart');
-      if (barCanvas) {
+      // วาดกราฟที่ 3: จุดเสี่ยงที่พบบ่อย (Horizontal Bar)
+      const dashBarCanvas = document.getElementById('dashBarChart');
+      if (dashBarCanvas) {
         if (dashBarInstance) dashBarInstance.destroy();
-        dashBarInstance = new Chart(barCanvas.getContext('2d'), {
+        dashBarInstance = new Chart(dashBarCanvas.getContext('2d'), {
           type: 'bar',
           data: {
             labels: PILLARS.map((p) => p.shortLabel),
-            datasets: [
-              {
-                label: 'จำนวนผู้ป่วย (ราย)',
-                data: pillarLowCounts,
-                backgroundColor: '#fb7185',
-                borderRadius: 6,
-                barThickness: 16
-              }
-            ]
+            datasets: [{
+              label: 'จำนวนผู้ป่วย (ราย)',
+              data: pillarLowCounts,
+              backgroundColor: '#fb7185',
+              borderRadius: 6,
+              maxBarThickness: 22
+            }]
           },
           options: {
             indexAxis: 'y',
@@ -2039,11 +2118,18 @@
             scales: {
               x: {
                 beginAtZero: true,
-                ticks: { stepSize: 1, precision: 0, font: { family: 'Prompt', size: 10 } },
+                ticks: {
+                  precision: 0,
+                  color: '#64748b',
+                  font: { family: 'Prompt', size: 11 }
+                },
                 grid: { color: '#f1f5f9' }
               },
               y: {
-                ticks: { font: { family: 'Prompt', size: 11 }, color: '#334155' },
+                ticks: {
+                  color: '#334155',
+                  font: { family: 'Prompt', size: 11 }
+                },
                 grid: { display: false }
               }
             },
@@ -2054,99 +2140,102 @@
         });
       }
 
-      // ตารางรายการผู้ประเมินล่าสุด 10 รายการ
-      const tbody = document.getElementById('dash-recent-table');
-      if (tbody) {
-        const recent = [...filtered].reverse().slice(0, 10);
-        if (recent.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบข้อมูลในช่วงเวลาที่เลือก</td></tr>`;
+      // แสดงตารางรายการล่าสุด 10 รายการ
+      const tableBody = document.getElementById('dash-recent-table');
+      if (tableBody) {
+        if (filtered.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400 font-display">
+                ไม่พบข้อมูลผลประเมินในช่วงวันที่ที่เลือก
+              </td>
+            </tr>
+          `;
         } else {
-          tbody.innerHTML = recent
-            .map((r) => {
-              const sc = Number(r.totalScore) || 0;
-              let badgeClass = 'bg-rose-100 text-rose-800';
-              let rowClass = 'bg-rose-50/40';
-              if (sc >= 28) {
-                badgeClass = 'bg-emerald-100 text-emerald-800';
-                rowClass = '';
-              } else if (sc >= 18) {
-                badgeClass = 'bg-amber-100 text-amber-800';
-                rowClass = '';
-              }
+          const recentList = [...filtered].reverse().slice(0, 10);
+          tableBody.innerHTML = recentList.map((rec) => {
+            const sc = Number(rec.totalScore) || 0;
+            const isHighRisk = sc < 18;
+            const rowClass = isHighRisk ? 'bg-rose-50/60 hover:bg-rose-50' : 'hover:bg-slate-50/80';
+            const badgeClass = sc >= 28
+              ? 'bg-emerald-100 text-emerald-800'
+              : sc >= 18
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-rose-100 text-rose-800';
 
-              const phoneRaw = String(r.patientPhone || '-').trim();
-              const phoneHtml = phoneRaw && phoneRaw !== '-'
-                ? `<a href="tel:${phoneRaw.replace(/[^0-9+]/g, '')}" class="text-teal-700 hover:underline font-medium whitespace-nowrap">${phoneRaw}</a>`
-                : `<span class="text-slate-400">-</span>`;
+            const phoneRaw = String(rec.patientPhone || '-').replace(/^'/, '').trim();
+            const phoneDigits = phoneRaw.replace(/[^0-9+]/g, '');
+            const phoneHtml = phoneRaw && phoneRaw !== '-' && phoneDigits
+              ? `<a href="tel:${phoneDigits}" class="text-teal-700 hover:underline font-medium">${phoneRaw}</a>`
+              : `<span class="text-slate-400">-</span>`;
 
-              return `
-                <tr class="${rowClass}">
-                  <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-500">${r.timestamp || '-'}</td>
-                  <td class="py-2.5 px-3 font-medium text-slate-800">${r.patientName || 'ไม่ระบุชื่อ'}</td>
-                  <td class="py-2.5 px-3 whitespace-nowrap text-xs sm:text-sm">${phoneHtml}</td>
-                  <td class="py-2.5 px-3 text-center font-display font-bold text-slate-800">${sc}/36</td>
-                  <td class="py-2.5 px-3">
-                    <span class="inline-block text-xs font-display font-semibold px-2.5 py-1 rounded-full ${badgeClass}">
-                      ${r.level || '-'}
-                    </span>
-                  </td>
-                  <td class="py-2.5 px-3 text-xs sm:text-sm text-slate-600">${r.lowPillars || '-'}</td>
-                </tr>
-              `;
-            })
-            .join('');
+            return `
+              <tr class="${rowClass} transition-colors">
+                <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-500">${rec.timestamp || '-'}</td>
+                <td class="py-2.5 px-3 font-display font-medium text-slate-800">${rec.patientName || 'ไม่ระบุชื่อ'}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${phoneHtml}</td>
+                <td class="py-2.5 px-3 text-center font-display font-bold ${isHighRisk ? 'text-rose-600' : 'text-teal-700'}">${sc}/36</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-display font-semibold ${badgeClass}">
+                    ${rec.level || '-'}
+                  </span>
+                </td>
+                <td class="py-2.5 px-3 text-xs text-slate-600">${rec.lowPillars || '-'}</td>
+              </tr>
+            `;
+          }).join('');
         }
       }
     }
 
     // =========================================================================
-    // ฟังก์ชัน Export หน้า Executive Dashboard เป็นภาพสีแนวนอน 1 หน้า (PNG)
+    // ฟังก์ชัน Export รายงานผู้บริหารเป็นภาพสีแนวนอน 1 หน้า (PNG 1280px)
     // =========================================================================
-    async function exportDashboardAsLandscapeImage() {
+    async function exportDashboardAsLandscapePng() {
       const exportArea = document.getElementById('dash-export-area');
       if (!exportArea || typeof html2canvas === 'undefined') {
-        showToast('ไม่พร้อมสำหรับส่งออกภาพ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
+        showToast('ไม่พร้อมใช้งานการบันทึกภาพ กรุณาลองใหม่อีกครั้ง');
         return;
       }
 
       const originalBtnHtml = btnDashExportImg ? btnDashExportImg.innerHTML : '';
       if (btnDashExportImg) {
         btnDashExportImg.disabled = true;
-        btnDashExportImg.innerHTML = `<span>กำลังสร้างภาพแนวนอน...</span>`;
+        btnDashExportImg.innerHTML = '<span>กำลังสร้างภาพสีแนวนอน...</span>';
       }
 
       try {
         exportArea.classList.add('export-landscape-capture');
+        // ให้กราฟปรับขนาดเข้ากับเลย์เอาต์แนวนอน 1280px
         if (dashDoughnutInstance) dashDoughnutInstance.resize();
         if (dashRadarInstance) dashRadarInstance.resize();
         if (dashBarInstance) dashBarInstance.resize();
 
-        await new Promise((resolve) => setTimeout(resolve, 250));
+        await new Promise((resolve) => setTimeout(resolve, 350));
 
         const canvas = await html2canvas(exportArea, {
           scale: 2,
           useCORS: true,
           backgroundColor: '#f4f9f8',
-          windowWidth: 1360
+          windowWidth: 1320
         });
 
-        const dateTag = new Date().toISOString().slice(0, 10);
         const link = document.createElement('a');
+        const dateTag = getLocalIsoDate(0);
         link.download = `Healthspan_Executive_OnePage_${dateTag}.png`;
-        link.href = canvas.toDataURL('image/png', 1.0);
-        document.body.appendChild(link);
+        link.href = canvas.toDataURL('image/png');
         link.click();
-        document.body.removeChild(link);
 
-        showToast('บันทึกภาพสีแนวนอน 1 หน้า (PNG) เรียบร้อยแล้ว');
+        showToast('บันทึกภาพสีแนวนอน (PNG) เรียบร้อยแล้ว');
       } catch (err) {
         console.error('Export PNG error:', err);
-        showToast('เกิดข้อผิดพลาดในการสร้างภาพ กรุณาลองใหม่อีกครั้ง');
+        showToast('เกิดข้อผิดพลาดในการบันทึกภาพ กรุณาลองใช้ปุ่มพิมพ์ PDF แทน');
       } finally {
         exportArea.classList.remove('export-landscape-capture');
         if (dashDoughnutInstance) dashDoughnutInstance.resize();
         if (dashRadarInstance) dashRadarInstance.resize();
         if (dashBarInstance) dashBarInstance.resize();
+
         if (btnDashExportImg) {
           btnDashExportImg.disabled = false;
           btnDashExportImg.innerHTML = originalBtnHtml;
@@ -2155,7 +2244,7 @@
     }
 
     // =========================================================================
-    // ฟังก์ชันคัดลอกผลสรุป (รองรับ iFrame ด้วย document.execCommand)
+    // ฟังก์ชันคัดลอกผลสรุป
     // =========================================================================
     function copySummaryToClipboard() {
       const pillarScores = PILLARS.map((pillar) =>
@@ -2186,7 +2275,7 @@
         lines.push('หมายเหตุ: มีความรู้สึกเหนื่อยล้าจากการดูแลโรคเบาหวาน (ข้อ 11 = 0) แนะนำพูดคุยกับแพทย์/พยาบาลเพิ่มเติม');
       }
       if (totalScore < 18) {
-        lines.push('ติดต่อเจ้าหน้าที่ทันที: โทร 033-320-123 หรือ LINE: https://lin.ee/eD4VtQv');
+        lines.push('ติดต่อเจ้าหน้าที่ทันที: โทร 033-320-123 หรือ LINE OA: https://lin.ee/eD4VtQv');
       }
       lines.push('สอบถามข้อมูลเพิ่มเติม แผนกอายุรกรรม โรงพยาบาลสมิติเวช ศรีราชา โทรศัพท์ 038-320300 ต่อ 4101-2');
 
@@ -2208,10 +2297,10 @@
     }
 
     // =========================================================================
-    // ควบคุม Modal รหัสผ่านผู้บริหาร
+    // ฟังก์ชันจัดการหน้าต่างรหัสผ่านเจ้าหน้าที่ (PIN Modal)
     // =========================================================================
     function openPinModal() {
-      if (!pinModal) return;
+      if (!pinModal || !pinInput || !pinError) return;
       pinInput.value = '';
       pinError.classList.add('hidden');
       pinModal.classList.remove('hidden');
@@ -2226,12 +2315,14 @@
     }
 
     function verifyPinAndOpenDashboard() {
+      if (!pinInput || !pinError) return;
       if (pinInput.value.trim() === DASHBOARD_PIN) {
         closePinModal();
         showView('dashboard');
         loadDashboardData();
       } else {
         pinError.classList.remove('hidden');
+        pinInput.focus();
         pinInput.select();
       }
     }
@@ -2241,7 +2332,7 @@
     // =========================================================================
     if (btnStart) {
       btnStart.addEventListener('click', () => {
-        patientName = patientNameInput.value.trim();
+        patientName = patientNameInput ? patientNameInput.value.trim() : '';
         patientPhone = patientPhoneInput ? patientPhoneInput.value.trim() : '';
         currentStep = 0;
         hasSubmittedCurrentResult = false;
@@ -2277,22 +2368,18 @@
     }
 
     if (btnPrint) {
-      btnPrint.addEventListener('click', () => {
-        window.print();
-      });
+      btnPrint.addEventListener('click', () => window.print());
     }
 
     if (btnCopy) {
-      btnCopy.addEventListener('click', () => {
-        copySummaryToClipboard();
-      });
+      btnCopy.addEventListener('click', () => copySummaryToClipboard());
     }
 
     if (btnRestart) {
       btnRestart.addEventListener('click', () => {
         answers = new Array(18).fill(null);
         currentStep = 0;
-        patientNameInput.value = '';
+        if (patientNameInput) patientNameInput.value = '';
         if (patientPhoneInput) patientPhoneInput.value = '';
         patientName = '';
         patientPhone = '';
@@ -2302,8 +2389,10 @@
       });
     }
 
-    // Event Listeners ของระบบหลังบ้าน
-    if (btnOpenDashboard) btnOpenDashboard.addEventListener('click', openPinModal);
+    if (btnOpenDashboard) {
+      btnOpenDashboard.addEventListener('click', openPinModal);
+    }
+
     if (btnClosePin) btnClosePin.addEventListener('click', closePinModal);
     if (btnCancelPin) btnCancelPin.addEventListener('click', closePinModal);
     if (btnConfirmPin) btnConfirmPin.addEventListener('click', verifyPinAndOpenDashboard);
@@ -2322,18 +2411,23 @@
     if (dashDateSingle) dashDateSingle.addEventListener('change', renderExecutiveDashboard);
     if (dashDateStart) dashDateStart.addEventListener('change', renderExecutiveDashboard);
     if (dashDateEnd) dashDateEnd.addEventListener('change', renderExecutiveDashboard);
+
     if (btnDashRefresh) btnDashRefresh.addEventListener('click', loadDashboardData);
-    if (btnDashExportImg) btnDashExportImg.addEventListener('click', exportDashboardAsLandscapeImage);
+    if (btnDashExportImg) btnDashExportImg.addEventListener('click', exportDashboardAsLandscapePng);
     if (btnDashPrint) btnDashPrint.addEventListener('click', () => window.print());
     if (btnDashBack) btnDashBack.addEventListener('click', () => showView('welcome'));
 
-    // รองรับการเข้าหน้า Dashboard โดยตรงผ่านลิงก์ ?mode=dashboard
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('mode') === 'dashboard') {
-        openPinModal();
+    // รองรับการเปิดหน้า Dashboard โดยตรงด้วย ?mode=dashboard
+    (function initRoute() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'dashboard') {
+          openPinModal();
+        }
+      } catch (err) {
+        console.warn('Route check skipped:', err);
       }
-    });
+    })();
   </script>
 </body>
 </html>
